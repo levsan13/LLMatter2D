@@ -30,3 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 
+
+# DFT runs (outputs, wavefunctions); results are summarised in experiments/results
+experiments/dft/runs/

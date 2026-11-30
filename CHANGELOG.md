@@ -10,6 +10,10 @@ All notable changes to LLMatter2D are listed here. The project follows
   the article (`experiments/reproduce.py`, `experiments/scripts/`), the generated figures and
   tables, and all per-question outputs (`experiments/results/`), with their tests and the CI
   reproducibility check. The manuscript itself is kept outside this repository.
+- `experiments/dft/`: Quantum ESPRESSO workflow for the DFT validation of the Archimedean
+  candidates (`qe.py setup/post/analyze`, `run.sh`): planar and buckled relaxations of the
+  in-plane cell, bands with and without SOC, phonons, energy above the elemental reference
+  (alpha-B12 from Materials Project mp-160 in `references/`), five benchmarks.
 
 ### Changed
 - README, CITATION.cff and the knowledge-base snapshot README cite the archived version 0.1.0

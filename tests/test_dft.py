@@ -1,0 +1,108 @@
+"""Quantum ESPRESSO workflow of experiments/dft: inputs, parsing, choice of relaxed structure."""
+
+import json
+import runpy
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+QE = runpy.run_path(str(Path(__file__).parents[1] / "experiments" / "dft" / "qe.py"))
+ZVAL = {"B": 3, "C": 4, "N": 5, "Si": 4, "Ge": 14, "Sn": 14}
+
+
+def _pseudo_dir(path: Path, suffix: str = "pbe_v1.uspp.F.UPF") -> Path:
+    path.mkdir()
+    for el, z in ZVAL.items():
+        (path / f"{el}_{suffix}").write_text(f'<PP_HEADER z_valence="{z}.0" />\n', encoding="utf-8")
+    return path
+
+
+@pytest.fixture(scope="module")
+def runs(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("dft")
+    QE["setup"](str(_pseudo_dir(tmp / "sssp")), str(_pseudo_dir(tmp / "fr", "fr.upf")), 12, {},
+                tmp / "runs")
+    return tmp / "runs"
+
+
+def test_setup_writes_candidates_benchmarks_and_references(runs):
+    names = {d.name for d in runs.iterdir()}
+    assert len(names) == 12 + 5 + 6
+    assert {"C_kagome", "B_snub-square", "N_truncated-hexagonal", "graphene", "hBN",
+            "ref_B_alpha", "ref_N2", "ref_Sn_diamond"} <= names
+    planar = (runs / "C_kagome" / "relax_planar.in").read_text()
+    buckled = (runs / "C_kagome" / "relax_buckled.in").read_text()
+    assert "calculation = 'vc-relax'" in planar and "cell_dofree = '2Dxy'" in planar
+    assert "nat = 3" in planar and "K_POINTS automatic" in planar
+    z = [float(ln.split()[3]) for ln in buckled.split("ATOMIC_POSITIONS angstrom\n")[1]
+         .split("K_POINTS")[0].strip().splitlines()]
+    assert max(z) - min(z) == pytest.approx(2 * QE["BUCKLE"])
+    meta = json.loads((runs / "C_kagome" / "job.json").read_text())
+    assert meta["nelec"] == 12 and meta["tiling"] == "3.6.3.6" and meta["rank"] == 2
+    assert "K_POINTS gamma" in (runs / "ref_N2" / "relax.in").read_text()
+    assert "nat = 12" in (runs / "ref_B_alpha" / "relax.in").read_text()
+
+
+def _fake_relax(energy_ry: float, a: float, z: tuple[float, float]) -> str:
+    h = a * np.sqrt(3) / 2
+    return f"""
+!    total energy              =     {energy_ry + 0.01:.8f} Ry
+     bfgs converged in   6 scf cycles and   5 bfgs steps
+Begin final coordinates
+     new unit-cell volume =    100.0 a.u.^3
+
+CELL_PARAMETERS (angstrom)
+   {a:.10f}   0.0000000000   0.0000000000
+  {-a / 2:.10f}   {h:.10f}   0.0000000000
+   0.0000000000   0.0000000000  20.0000000000
+
+ATOMIC_POSITIONS (crystal)
+Si            0.3333333333        0.6666666667        {z[0]:.10f}
+Si            0.6666666667        0.3333333333        {z[1]:.10f}
+End final coordinates
+!    total energy              =     {energy_ry:.8f} Ry
+     the Fermi energy is    -4.2000 ev
+     JOB DONE.
+"""
+
+
+def test_parse_final_coordinates_from_crystal_positions():
+    res = QE["parse_pw"](_fake_relax(-22.0, 3.87, (0.511, 0.489)))
+    assert res["job_done"] and res["bfgs_converged"]
+    assert res["energy_eV"] == pytest.approx(-22.0 * QE["RY_TO_EV"])
+    assert res["fermi_eV"] == -4.2 and res["species"] == ["Si", "Si"]
+    assert np.linalg.norm(res["cell"][0]) == pytest.approx(3.87)
+    assert np.ptp(res["pos"][:, 2]) == pytest.approx(0.022 * 20)
+
+
+def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
+    d = runs / "silicene"
+    (d / "relax_planar.out").write_text(_fake_relax(-22.00, 3.90, (0.5, 0.5)))
+    (d / "relax_buckled.out").write_text(_fake_relax(-22.05, 3.87, (0.511, 0.489)))
+    written = QE["post"](d)
+    assert {"scf.in", "bands.in", "ph.in", "q2r.in", "matdyn.in", "scf_soc.in",
+            "bands_soc.in"} <= set(written)
+    meta = json.loads((d / "job.json").read_text())
+    assert meta["relaxed_from"] == "buckled" and meta["q_mesh"][2] == 1
+    bands = (d / "bands.in").read_text()
+    assert "K_POINTS crystal_b" in bands and "! K" in bands and "nbnd" in bands
+    assert "lspinorb = .true." in (d / "scf_soc.in").read_text()
+    assert "q_in_band_form = .true." in (d / "matdyn.in").read_text()
+    assert "3.8700000000" in (d / "scf.in").read_text()
+
+
+def test_kpath_square_and_hexagonal():
+    square = QE["kpath"](np.diag([4.0, 4.0, 20.0]))
+    assert [p[0] for p in square] == ["G", "X", "M", "Y", "G"]
+    hexagonal = QE["kpath"](np.array([[2.46, 0, 0], [-1.23, 2.13042, 0], [0, 0, 20]]))
+    assert [p[0] for p in hexagonal] == ["G", "M", "K", "G"]
+    assert hexagonal[2][1][:2] in ((1 / 3, 1 / 3), (2 / 3, 1 / 3))
+
+
+def test_band_summary_gap_metal_and_flat_bands():
+    bands = np.array([[-2.0, -1.5, -1.0], [1.0, 1.02, 1.05], [2.0, 3.0, 4.0]])
+    s = QE["band_summary"](bands, 0.0, 1, None)
+    assert not s["metal"] and s["gap_eV"] == pytest.approx(2.0)
+    assert s["flat_bands_eV"] == [pytest.approx(1.023, abs=1e-3)]
+    assert QE["band_summary"](bands, 0.0, 1.5, None)["metal"]
