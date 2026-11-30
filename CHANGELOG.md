@@ -5,6 +5,9 @@ All notable changes to LLMatter2D are listed here. The project follows
 
 ## 0.3.0 (2026-11-30)
 
+Archived on Zenodo: [10.5281/zenodo.24693259](https://doi.org/10.5281/zenodo.24693259)
+(source code only).
+
 ### Removed
 - The `paper/` directory (manuscript, figure and table scripts, tables, figures and all
   per-question benchmark outputs) and its tests move to a separate repository,
