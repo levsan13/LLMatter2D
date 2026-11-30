@@ -189,7 +189,8 @@ MC2D, JARVIS-2D and the seed set, the record holding the answer is ranked first 
 
 The manuscript, the scripts that regenerate every figure, table and benchmark result, and
 all per-question outputs are in a separate repository,
-[LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper). Its scripts use this
+[LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper)
+([doi:10.5281/zenodo.24693570](https://doi.org/10.5281/zenodo.24693570)). Its scripts use this
 package and, for the data and model steps, a checkout of this repository (question sets,
 `data/raw`, `kb/`).
 
