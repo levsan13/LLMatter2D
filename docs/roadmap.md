@@ -11,7 +11,7 @@
 - [x] The 11 Archimedean lattices, NN tight-binding, flat-band and Dirac-crossing detection
 - [x] Candidate generation, screening, LLM review and POSCAR export
 - [x] Benchmark runner (retrieval, unit-aware answer grading, citations; RAG vs closed-book)
-- [x] Reproducible figures and tables for the manuscript (`paper/`)
+- [x] Reproducible figures and tables for the manuscript (now in [LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper))
 - [x] CLI and test suite
 
 ## v0.2: data at scale

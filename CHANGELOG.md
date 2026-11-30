@@ -3,6 +3,19 @@
 All notable changes to LLMatter2D are listed here. The project follows
 [semantic versioning](https://semver.org).
 
+## 0.3.0 (2026-11-30)
+
+### Removed
+- The `paper/` directory (manuscript, figure and table scripts, tables, figures and all
+  per-question benchmark outputs) and its tests move to a separate repository,
+  [levsan13/LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper), with their
+  history. This repository keeps the package, the question sets (`benchmarks/`) and the
+  documentation; versions up to 0.2.1 still contain `paper/`.
+
+### Changed
+- CI runs the test suite only; the reproducibility check of the manuscript tables runs in
+  LLMatter2D-paper. The README links to the figures and tables there.
+
 ## 0.2.1 (2026-11-05)
 
 Archived on Zenodo: [10.5281/zenodo.23987386](https://doi.org/10.5281/zenodo.23987386)

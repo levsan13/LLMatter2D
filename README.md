@@ -154,12 +154,12 @@ See also [examples/](examples).
 
 ## Archimedean lattices
 
-![Nearest-neighbour tight-binding bands of the 11 Archimedean lattices](paper/figures/archimedean_bands.png)
+![Nearest-neighbour tight-binding bands of the 11 Archimedean lattices](https://raw.githubusercontent.com/levsan13/LLMatter2D-paper/main/figures/archimedean_bands.png)
 
 Nearest-neighbour tight-binding bands of the eleven Archimedean tilings (flat bands in
 orange). The tilings themselves are drawn in
-[paper/figures/archimedean_tilings.png](paper/figures/archimedean_tilings.png) and
-summarised in [paper/tables/archimedean.md](paper/tables/archimedean.md).
+[archimedean_tilings.png](https://github.com/levsan13/LLMatter2D-paper/blob/main/figures/archimedean_tilings.png) and
+summarised in [Table I of the manuscript](https://github.com/levsan13/LLMatter2D-paper/blob/main/tables/archimedean.md).
 
 ## Evaluation
 
@@ -183,13 +183,15 @@ records (`benchmarks/db_questions.jsonl`). On the 3799-record knowledge base bui
 MC2D, JARVIS-2D and the seed set, the record holding the answer is ranked first for
 99.7-100% of the database questions with the exact formula match enabled, against 25%
 (lexical) and 74% (dense) without it; full table in
-[paper/tables/retrieval.md](paper/tables/retrieval.md).
+[LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper/blob/main/tables/retrieval.md).
 
 ## Reproducibility and publication
 
-[paper/](paper) regenerates every figure, table and benchmark result
-(`python paper/reproduce.py`); [paper/outline.md](paper/outline.md) holds the manuscript
-plan and the choice of journal.
+The manuscript, the scripts that regenerate every figure, table and benchmark result, and
+all per-question outputs are in a separate repository,
+[LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper). Its scripts use this
+package and, for the data and model steps, a checkout of this repository (question sets,
+`data/raw`, `kb/`).
 
 ## What is inside
 
