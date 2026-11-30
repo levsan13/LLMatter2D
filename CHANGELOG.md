@@ -5,6 +5,8 @@ All notable changes to LLMatter2D are listed here. The project follows
 
 ## 0.1.0 (2026-11-30)
 
+Archived on Zenodo: [10.5281/zenodo.24693361](https://doi.org/10.5281/zenodo.24693361).
+
 First release of the code-only repository. The manuscript, its scripts and the benchmark
 outputs are in [levsan13/LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper).
 Development versions published in October and November 2026 (0.1.1 to 0.3.0), which also
