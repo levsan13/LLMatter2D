@@ -3,7 +3,7 @@
 [![tests](https://github.com/levsan13/LLMatter2D/actions/workflows/ci.yml/badge.svg)](https://github.com/levsan13/LLMatter2D/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23779294.svg)](https://doi.org/10.5281/zenodo.23779294)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24693361.svg)](https://zenodo.org/records/24693361)
 
 **Retrieval-augmented LLM for the analysis and discovery of two-dimensional materials.**
 
@@ -154,12 +154,12 @@ See also [examples/](examples).
 
 ## Archimedean lattices
 
-![Nearest-neighbour tight-binding bands of the 11 Archimedean lattices](https://raw.githubusercontent.com/levsan13/LLMatter2D-paper/main/figures/archimedean_bands.png)
+![Nearest-neighbour tight-binding bands of the 11 Archimedean lattices](experiments/figures/archimedean_bands.png)
 
 Nearest-neighbour tight-binding bands of the eleven Archimedean tilings (flat bands in
 orange). The tilings themselves are drawn in
-[archimedean_tilings.png](https://github.com/levsan13/LLMatter2D-paper/blob/main/figures/archimedean_tilings.png) and
-summarised in [Table I of the manuscript](https://github.com/levsan13/LLMatter2D-paper/blob/main/tables/archimedean.md).
+[experiments/figures/archimedean_tilings.png](experiments/figures/archimedean_tilings.png) and
+summarised in [experiments/tables/archimedean.md](experiments/tables/archimedean.md).
 
 ## Evaluation
 
@@ -183,16 +183,14 @@ records (`benchmarks/db_questions.jsonl`). On the 3799-record knowledge base bui
 MC2D, JARVIS-2D and the seed set, the record holding the answer is ranked first for
 99.7-100% of the database questions with the exact formula match enabled, against 25%
 (lexical) and 74% (dense) without it; full table in
-[LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper/blob/main/tables/retrieval.md).
+[experiments/tables/retrieval.md](experiments/tables/retrieval.md).
 
-## Reproducibility and publication
+## Reproducibility
 
-The manuscript, the scripts that regenerate every figure, table and benchmark result, and
-all per-question outputs are in a separate repository,
-[LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper)
-([doi:10.5281/zenodo.24693570](https://doi.org/10.5281/zenodo.24693570)). Its scripts use this
-package and, for the data and model steps, a checkout of this repository (question sets,
-`data/raw`, `kb/`).
+[experiments/](experiments) regenerates every figure, table and benchmark result of the
+article (`python experiments/reproduce.py`) and holds all per-question outputs in
+`experiments/results/`. The knowledge base used for the results is attached to the
+[v0.1.0 release](https://github.com/levsan13/LLMatter2D/releases/tag/v0.1.0).
 
 ## What is inside
 
@@ -223,7 +221,7 @@ LLMatDesign and MatterChat. Related work and how LLMatter2D differs:
 ## Citing
 
 If you use LLMatter2D, please cite the archived software,
-[doi:10.5281/zenodo.23779294](https://doi.org/10.5281/zenodo.23779294) (all versions; see
+[doi:10.5281/zenodo.24693361](https://doi.org/10.5281/zenodo.24693361) (version 0.1.0; see
 [CITATION.cff](CITATION.cff)), together with the databases and papers behind the data you used.
 
 ## Contributing

@@ -3,13 +3,23 @@
 All notable changes to LLMatter2D are listed here. The project follows
 [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+- `experiments/`: the scripts that regenerate every figure, table and benchmark result of
+  the article (`experiments/reproduce.py`, `experiments/scripts/`), the generated figures and
+  tables, and all per-question outputs (`experiments/results/`), with their tests and the CI
+  reproducibility check. The manuscript itself is kept outside this repository.
+
+### Changed
+- README, CITATION.cff and the knowledge-base snapshot README cite the archived version 0.1.0
+  (doi:10.5281/zenodo.24693361).
+
 ## 0.1.0 (2026-11-30)
 
 Archived on Zenodo: [10.5281/zenodo.24693361](https://doi.org/10.5281/zenodo.24693361).
 
-First release of the code-only repository. The manuscript, its scripts and the benchmark
-outputs are in [levsan13/LLMatter2D-paper](https://github.com/levsan13/LLMatter2D-paper).
-Development versions published in October and November 2026 (0.1.1 to 0.3.0), which also
+First release of the code-only repository. Development versions published in October and November 2026 (0.1.1 to 0.3.0), which also
 contained the manuscript, were withdrawn from GitHub; their code is identical to this release
 except for the version number and the `paper/` directory.
 
@@ -56,4 +66,4 @@ SHA-256 checksums), so the benchmark can be repeated without downloading the dat
 
 ### Project
 - Command-line interface, examples, test suite and GitHub Actions CI.
-- Zenodo archive (concept DOI 10.5281/zenodo.23779294) and CITATION.cff.
+- Zenodo archive and CITATION.cff.

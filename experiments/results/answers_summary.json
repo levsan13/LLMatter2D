@@ -1,0 +1,623 @@
+{
+ "llama-3.1-8b": {
+  "database": {
+   "rag": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 300,
+      "complete": true,
+      "accuracy": 0.9966666666666667,
+      "accuracy_lenient": 0.9966666666666667,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.4468,
+      "citation_valid": 1.0,
+      "citation_precise": 0.9983108108108109,
+      "uncited": 4
+     },
+     {
+      "run": 2,
+      "n": 300,
+      "complete": true,
+      "accuracy": 0.9966666666666667,
+      "accuracy_lenient": 0.9966666666666667,
+      "errors": 0,
+      "refusals": 1,
+      "seconds": 0.5113,
+      "citation_valid": 1.0,
+      "citation_precise": 0.9932885906040269,
+      "uncited": 2
+     }
+    ],
+    "n_runs": 2,
+    "n_partial": 0,
+    "complete": true,
+    "n": 300,
+    "accuracy": 0.9966666666666667,
+    "accuracy_min": 0.9966666666666667,
+    "accuracy_max": 0.9966666666666667,
+    "accuracy_lenient": 0.9966666666666667,
+    "errors": 0,
+    "refusals": 0.5,
+    "seconds": 0.97905,
+    "citation_valid": 1.0,
+    "citation_precise": 0.9957997007074189,
+    "uncited": 3,
+    "by_category": {
+     "band gap (database)": 0.995,
+     "structure (database)": 1.0
+    }
+   },
+   "closed_book": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 300,
+      "complete": true,
+      "accuracy": 0.006666666666666667,
+      "accuracy_lenient": 0.006666666666666667,
+      "errors": 0,
+      "refusals": 294,
+      "seconds": 0.7117666666666667
+     }
+    ],
+    "n_runs": 1,
+    "n_partial": 0,
+    "complete": true,
+    "n": 300,
+    "accuracy": 0.006666666666666667,
+    "accuracy_min": 0.006666666666666667,
+    "accuracy_max": 0.006666666666666667,
+    "accuracy_lenient": 0.006666666666666667,
+    "errors": 0,
+    "refusals": 294,
+    "seconds": 0.7117666666666667,
+    "by_category": {
+     "band gap (database)": 0.0,
+     "structure (database)": 0.02
+    }
+   }
+  },
+  "curated": {
+   "rag": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.304,
+      "citation_valid": 1.0,
+      "citation_precise": 0.9090909090909091,
+      "uncited": 3
+     },
+     {
+      "run": 2,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.96,
+      "accuracy_lenient": 0.96,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.856,
+      "citation_valid": 1.0,
+      "citation_precise": 0.8913043478260869,
+      "uncited": 2
+     },
+     {
+      "run": 3,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 1,
+      "seconds": 0.6596,
+      "citation_valid": 1.0,
+      "citation_precise": 0.8809523809523809,
+      "uncited": 4
+     }
+    ],
+    "n_runs": 3,
+    "n_partial": 0,
+    "complete": true,
+    "n": 25,
+    "accuracy": 0.9866666666666667,
+    "accuracy_min": 0.96,
+    "accuracy_max": 1.0,
+    "accuracy_lenient": 0.9866666666666667,
+    "errors": 0,
+    "refusals": 0.3333333333333333,
+    "seconds": 1.2732,
+    "citation_valid": 1.0,
+    "citation_precise": 0.893782545956459,
+    "uncited": 3,
+    "by_category": {
+     "ARPES": 1.0,
+     "Archimedean": 1.0,
+     "band gap": 0.963,
+     "correlated": 1.0,
+     "magnetism": 1.0,
+     "spin-orbit": 1.0,
+     "structure": 1.0,
+     "tight-binding": 1.0,
+     "topology": 1.0
+    }
+   },
+   "closed_book": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.48,
+      "accuracy_lenient": 0.52,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 4.7404
+     },
+     {
+      "run": 2,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.52,
+      "accuracy_lenient": 0.56,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.0268
+     },
+     {
+      "run": 3,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.64,
+      "accuracy_lenient": 0.64,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.1008
+     }
+    ],
+    "n_runs": 3,
+    "n_partial": 0,
+    "complete": true,
+    "n": 25,
+    "accuracy": 0.5466666666666666,
+    "accuracy_min": 0.48,
+    "accuracy_max": 0.64,
+    "accuracy_lenient": 0.5733333333333334,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 2.2893333333333334,
+    "by_category": {
+     "ARPES": 0.583,
+     "Archimedean": 0.0,
+     "band gap": 0.519,
+     "correlated": 1.0,
+     "magnetism": 0.5,
+     "spin-orbit": 0.111,
+     "structure": 1.0,
+     "tight-binding": 1.0,
+     "topology": 0.333
+    }
+   }
+  }
+ },
+ "gemma-3-12b": {
+  "database": {
+   "rag": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 300,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 2.0263666666666666,
+      "citation_valid": 1.0,
+      "citation_precise": 0.9727777777777777,
+      "uncited": 0
+     },
+     {
+      "run": 2,
+      "n": 300,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.7914666666666667,
+      "citation_valid": 1.0,
+      "citation_precise": 0.975,
+      "uncited": 0
+     }
+    ],
+    "n_runs": 2,
+    "n_partial": 0,
+    "complete": true,
+    "n": 300,
+    "accuracy": 1.0,
+    "accuracy_min": 1.0,
+    "accuracy_max": 1.0,
+    "accuracy_lenient": 1.0,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 1.4089166666666666,
+    "citation_valid": 1.0,
+    "citation_precise": 0.9738888888888888,
+    "uncited": 0,
+    "by_category": {
+     "band gap (database)": 1.0,
+     "structure (database)": 1.0
+    }
+   },
+   "closed_book": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 300,
+      "complete": true,
+      "accuracy": 0.043333333333333335,
+      "accuracy_lenient": 0.12,
+      "errors": 0,
+      "refusals": 8,
+      "seconds": 22.659333333333333
+     }
+    ],
+    "n_runs": 1,
+    "n_partial": 0,
+    "complete": true,
+    "n": 300,
+    "accuracy": 0.043333333333333335,
+    "accuracy_min": 0.043333333333333335,
+    "accuracy_max": 0.043333333333333335,
+    "accuracy_lenient": 0.12,
+    "errors": 0,
+    "refusals": 8,
+    "seconds": 22.659333333333333,
+    "by_category": {
+     "band gap (database)": 0.04,
+     "structure (database)": 0.05
+    }
+   }
+  },
+  "curated": {
+   "rag": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 2.9828,
+      "citation_valid": 1.0,
+      "citation_precise": 0.968,
+      "uncited": 0
+     },
+     {
+      "run": 2,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.6936,
+      "citation_valid": 1.0,
+      "citation_precise": 0.968,
+      "uncited": 0
+     },
+     {
+      "run": 3,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.8804,
+      "citation_valid": 1.0,
+      "citation_precise": 0.95,
+      "uncited": 0
+     }
+    ],
+    "n_runs": 3,
+    "n_partial": 0,
+    "complete": true,
+    "n": 25,
+    "accuracy": 1.0,
+    "accuracy_min": 1.0,
+    "accuracy_max": 1.0,
+    "accuracy_lenient": 1.0,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 1.8522666666666667,
+    "citation_valid": 1.0,
+    "citation_precise": 0.962,
+    "uncited": 0,
+    "by_category": {
+     "ARPES": 1.0,
+     "Archimedean": 1.0,
+     "band gap": 1.0,
+     "correlated": 1.0,
+     "magnetism": 1.0,
+     "spin-orbit": 1.0,
+     "structure": 1.0,
+     "tight-binding": 1.0,
+     "topology": 1.0
+    }
+   },
+   "closed_book": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.28,
+      "accuracy_lenient": 0.64,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 29.9748
+     },
+     {
+      "run": 2,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.36,
+      "accuracy_lenient": 0.6,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 9.174
+     },
+     {
+      "run": 3,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.28,
+      "accuracy_lenient": 0.44,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 9.166
+     }
+    ],
+    "n_runs": 3,
+    "n_partial": 0,
+    "complete": true,
+    "n": 25,
+    "accuracy": 0.3066666666666667,
+    "accuracy_min": 0.28,
+    "accuracy_max": 0.36,
+    "accuracy_lenient": 0.56,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 16.10493333333333,
+    "by_category": {
+     "ARPES": 0.083,
+     "Archimedean": 0.0,
+     "band gap": 0.259,
+     "correlated": 1.0,
+     "magnetism": 1.0,
+     "spin-orbit": 0.111,
+     "structure": 0.444,
+     "tight-binding": 0.333,
+     "topology": 0.0
+    }
+   }
+  }
+ },
+ "gpt-oss-20b": {
+  "database": {
+   "rag": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 300,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.5209666666666667,
+      "citation_valid": 1.0,
+      "citation_precise": 1.0,
+      "uncited": 30
+     },
+     {
+      "run": 2,
+      "n": 300,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.5134,
+      "citation_valid": 1.0,
+      "citation_precise": 1.0,
+      "uncited": 28
+     }
+    ],
+    "n_runs": 2,
+    "n_partial": 0,
+    "complete": true,
+    "n": 300,
+    "accuracy": 1.0,
+    "accuracy_min": 1.0,
+    "accuracy_max": 1.0,
+    "accuracy_lenient": 1.0,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 0.5171833333333333,
+    "citation_valid": 1.0,
+    "citation_precise": 1.0,
+    "uncited": 29,
+    "by_category": {
+     "band gap (database)": 1.0,
+     "structure (database)": 1.0
+    }
+   },
+   "closed_book": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 300,
+      "complete": true,
+      "accuracy": 0.07,
+      "accuracy_lenient": 0.07,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.5252333333333333
+     }
+    ],
+    "n_runs": 1,
+    "n_partial": 0,
+    "complete": true,
+    "n": 300,
+    "accuracy": 0.07,
+    "accuracy_min": 0.07,
+    "accuracy_max": 0.07,
+    "accuracy_lenient": 0.07,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 0.5252333333333333,
+    "by_category": {
+     "band gap (database)": 0.055,
+     "structure (database)": 0.1
+    }
+   }
+  },
+  "curated": {
+   "rag": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.5744,
+      "citation_valid": 1.0,
+      "citation_precise": 1.0,
+      "uncited": 3
+     },
+     {
+      "run": 2,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.5084,
+      "citation_valid": 1.0,
+      "citation_precise": 0.9710144927536232,
+      "uncited": 2
+     },
+     {
+      "run": 3,
+      "n": 25,
+      "complete": true,
+      "accuracy": 1.0,
+      "accuracy_lenient": 1.0,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.4896,
+      "citation_valid": 1.0,
+      "citation_precise": 1.0,
+      "uncited": 0
+     }
+    ],
+    "n_runs": 3,
+    "n_partial": 0,
+    "complete": true,
+    "n": 25,
+    "accuracy": 1.0,
+    "accuracy_min": 1.0,
+    "accuracy_max": 1.0,
+    "accuracy_lenient": 1.0,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 0.5241333333333333,
+    "citation_valid": 1.0,
+    "citation_precise": 0.9903381642512077,
+    "uncited": 1.6666666666666667,
+    "by_category": {
+     "ARPES": 1.0,
+     "Archimedean": 1.0,
+     "band gap": 1.0,
+     "correlated": 1.0,
+     "magnetism": 1.0,
+     "spin-orbit": 1.0,
+     "structure": 1.0,
+     "tight-binding": 1.0,
+     "topology": 1.0
+    }
+   },
+   "closed_book": {
+    "runs": [
+     {
+      "run": 1,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.96,
+      "accuracy_lenient": 0.96,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.0492
+     },
+     {
+      "run": 2,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.88,
+      "accuracy_lenient": 0.96,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 1.0272000000000001
+     },
+     {
+      "run": 3,
+      "n": 25,
+      "complete": true,
+      "accuracy": 0.88,
+      "accuracy_lenient": 0.92,
+      "errors": 0,
+      "refusals": 0,
+      "seconds": 0.8248
+     }
+    ],
+    "n_runs": 3,
+    "n_partial": 0,
+    "complete": true,
+    "n": 25,
+    "accuracy": 0.9066666666666666,
+    "accuracy_min": 0.88,
+    "accuracy_max": 0.96,
+    "accuracy_lenient": 0.9466666666666667,
+    "errors": 0,
+    "refusals": 0,
+    "seconds": 0.9670666666666666,
+    "by_category": {
+     "ARPES": 1.0,
+     "Archimedean": 0.0,
+     "band gap": 0.926,
+     "correlated": 1.0,
+     "magnetism": 1.0,
+     "spin-orbit": 0.778,
+     "structure": 1.0,
+     "tight-binding": 1.0,
+     "topology": 1.0
+    }
+   }
+  }
+ }
+}
