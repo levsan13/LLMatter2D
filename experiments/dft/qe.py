@@ -392,7 +392,7 @@ def post(d: Path) -> list[str]:
         "scf.in": pw_input("scf", st, pseudo, prefix="pw"),
         "bands.in": pw_input("bands", st, pseudo, prefix="pw", path=path, nbnd=nbnd),
         "bands_pp.in": namelist("BANDS", {"prefix": "pw", "outdir": "./tmp",
-                                          "filband": "bands.dat"}) + "\n",
+                                          "filband": "bands.dat", "lsym": False}) + "\n",
         "ph.in": "phonons\n" + namelist("INPUTPH", {
             "prefix": "pw", "outdir": "./tmp", "fildyn": "dyn", "tr2_ph": 1e-16,
             "ldisp": True, "nq1": nq[0], "nq2": nq[1], "nq3": 1}) + "\n",
@@ -412,7 +412,7 @@ def post(d: Path) -> list[str]:
         files["bands_soc.in"] = pw_input("bands", st, fr, prefix="soc", path=path, soc=True,
                                          nbnd=int(nelec_fr) + 4 * st.nat + 16)
         files["bands_soc_pp.in"] = namelist("BANDS", {"prefix": "soc", "outdir": "./tmp",
-                                                      "filband": "bands_soc.dat"}) + "\n"
+                                                      "filband": "bands_soc.dat", "lsym": False}) + "\n"
         meta["nelec_soc"] = nelec_fr
     for name, text in files.items():
         (d / name).write_text(text, encoding="utf-8")

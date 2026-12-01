@@ -17,7 +17,11 @@ PH=${PH:-"mpirun -np 8 ph.x"}
 BANDS=${BANDS:-"bands.x"}
 Q2R=${Q2R:-"q2r.x"}
 MATDYN=${MATDYN:-"matdyn.x"}
-PY=${PY:-"python3"}
+# Python with llmatter2d installed: the repository's .venv if there is one (a conda python
+# earlier in PATH would not have it), otherwise python3
+if [ -z "${PY:-}" ]; then
+    if [ -x "$HERE/../../.venv/bin/python" ]; then PY="$HERE/../../.venv/bin/python"; else PY=python3; fi
+fi
 
 finished() { [ -f "$1" ] && grep -q "JOB DONE" "$1"; }
 
@@ -49,12 +53,21 @@ run_job() {
     step "$PW" relax_planar.in || return 1         # 2D structure
     step "$PW" relax_buckled.in || return 1
     [ -f scf.in ] || "$PY" "$HERE/qe.py" post "$dir" || return 1
+    # pw.x with calculation='bands' overwrites the SCF data in ./tmp that ph.x reads, so the
+    # phonons run before the bands. A job whose bands ran before its phonons (the order of
+    # earlier versions of this script) has invalid phonons: redo SCF, phonons and bands.
+    if finished bands.out && { ! finished ph.out || [ bands.out -ot ph.out ]; }; then
+        echo "    bands ran before the phonons: redoing scf, phonons and bands"
+        for f in scf bands bands_pp ph q2r matdyn; do
+            [ -f "$f.out" ] && mv "$f.out" "$f.out.stale"
+        done
+    fi
     step "$PW" scf.in || return 1
-    step "$PW" bands.in || return 1
-    step "$BANDS" bands_pp.in || return 1
     step "$PH" ph.in || return 1
     step "$Q2R" q2r.in stdin || return 1
     step "$MATDYN" matdyn.in stdin || return 1
+    step "$PW" bands.in || return 1
+    step "$BANDS" bands_pp.in || return 1
     step "$PW" scf_soc.in || return 1
     step "$PW" bands_soc.in || return 1
     step "$BANDS" bands_soc_pp.in || return 1

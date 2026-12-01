@@ -92,6 +92,14 @@ def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
     assert "3.8700000000" in (d / "scf.in").read_text()
 
 
+def test_run_script_computes_phonons_before_bands():
+    """pw.x calculation='bands' overwrites the SCF data that ph.x reads."""
+    script = (Path(__file__).parents[1] / "experiments" / "dft" / "run.sh").read_text()
+    order = [script.index(s) for s in ('step "$PW" scf.in', 'step "$PH" ph.in',
+                                       'step "$MATDYN" matdyn.in', 'step "$PW" bands.in')]
+    assert order == sorted(order)
+
+
 def test_kpath_square_and_hexagonal():
     square = QE["kpath"](np.diag([4.0, 4.0, 20.0]))
     assert [p[0] for p in square] == ["G", "X", "M", "Y", "G"]
