@@ -62,6 +62,7 @@ ECUT_FR = (90.0, 360.0)
 DEGAUSS = 0.01     # Ry
 FLAT_WIDTH = 0.10  # eV: bands narrower than this along the path count as flat
 GAP_TOL = 0.01     # eV: band overlap below this is a touching point (zero gap), not a metal
+ACCEPT_UNCONVERGED = 0.1  # eV/cell: see relaxed_choice
 IMAG_TOL = -20.0   # cm^-1: lowest phonon frequency still counted as dynamically stable
 
 BENCHMARKS = [("graphene", ["C"]), ("silicene", ["Si"]), ("germanene", ["Ge"]),
@@ -302,6 +303,13 @@ def parse_pw(text: str, input_cell: np.ndarray | None = None) -> dict:
     block = re.search(r"Begin final coordinates(.*?)End final coordinates", text, re.S)
     if block:
         out["cell"], out["species"], out["pos"] = _final_coordinates(block.group(1), input_cell)
+    elif "ATOMIC_POSITIONS" in text:
+        # relaxation stopped before convergence: the geometry of its last BFGS step
+        at = text.rindex("ATOMIC_POSITIONS")
+        cp = text.rfind("CELL_PARAMETERS", 0, at)
+        start = cp if cp >= 0 and "ATOMIC_POSITIONS" not in text[cp:at] else at
+        out["cell"], out["species"], out["pos"] = _final_coordinates(text[start:], input_cell)
+        out["last_step_geometry"] = True
     return out
 
 
@@ -396,21 +404,41 @@ def setup(pseudo_dir: str, pseudo_dir_fr: str | None, top: int, override: dict,
 
 
 def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
-    """The lower-energy completed relaxation of a 2D job."""
-    results = {}
+    """The lower-energy relaxation of a 2D job.
+
+    Converged relaxations count. A relaxation stopped before convergence counts as well when
+    it is already more than ACCEPT_UNCONVERGED eV per cell below every converged one and has
+    lost the tiling: a small out-of-plane displacement then went downhill into another
+    structure, so the converged (planar) one is a saddle point and the candidate fails
+    whatever the end point of the reconstruction is. The returned tag says so."""
+    meta_path = d / "job.json"
+    tiling = json.loads(meta_path.read_text(encoding="utf-8")).get("tiling") \
+        if meta_path.exists() else None
+    results, partial = {}, {}
     for tag in ("planar", "buckled"):
         out = d / f"relax_{tag}.out"
         if not out.exists():
             continue
         res = parse_pw(out.read_text(encoding="utf-8", errors="replace"))
-        if res["job_done"] and res["bfgs_converged"] and res["energy_eV"] is not None \
-                and "pos" in res:
+        if res["energy_eV"] is None or "pos" not in res:
+            continue
+        if res["job_done"] and res["bfgs_converged"] and not res.get("last_step_geometry"):
             results[tag] = res
+        else:
+            partial[tag] = res
     if not results:
         raise SystemExit(f"{d.name}: no completed relaxation")
+    best = min(r["energy_eV"] for r in results.values())
+    unconverged = set()
+    for tag, res in partial.items():
+        if tiling and res["energy_eV"] < best - ACCEPT_UNCONVERGED \
+                and tiling_kept(Struct(res["cell"], res["species"], res["pos"]), tiling) == "no":
+            results[tag] = res
+            unconverged.add(tag)
     tag = min(results, key=lambda t: results[t]["energy_eV"])
     r = results[tag]
-    return tag, Struct(r["cell"], r["species"], r["pos"]), {
+    label = f"{tag} (stopped before convergence)" if tag in unconverged else tag
+    return label, Struct(r["cell"], r["species"], r["pos"]), {
         t: v["energy_eV"] for t, v in results.items()}
 
 
@@ -580,6 +608,10 @@ def _cell(v, fmt="{:.2f}"):
     return "-" if v is None else fmt.format(v)
 
 
+def _stopped(r: dict, mark: str = "*") -> str:
+    return mark if "stopped" in (r.get("relaxed_from") or "") else ""
+
+
 def to_markdown(rows: list[dict]) -> str:
     head = ("| Structure | Tiling | a (A) | Buckling (A) | Tiling kept | dE vs element (meV/atom) "
             "| Lowest phonon (cm^-1) | Gap PBE (eV) | Gap PBE+SOC (eV) | Flat bands - E_F (eV) |")
@@ -591,12 +623,13 @@ def to_markdown(rows: list[dict]) -> str:
         flat = ", ".join(f"{x:+.2f}" for x in r.get("flat_bands_eV", [])) or "-"
         lines.append(f"| {r['name']} | {r.get('tiling') or '-'} | {_cell(r.get('a_A'), '{:.3f}')} "
                      f"| {_cell(r.get('buckling_A'))} | {r.get('tiling_kept') or '-'} "
-                     f"| {_cell(de, '{:.0f}')} | {_cell(r.get('min_freq_cm'), '{:.0f}')} "
+                     f"| {_cell(de, '{:.0f}')}{_stopped(r)} | {_cell(r.get('min_freq_cm'), '{:.0f}')} "
                      f"| {gap} | {soc} | {flat} |")
     lines += ["", "dE: energy per atom above the lowest elemental reference computed with the same "
               "settings (diamond C/Si/Ge/alpha-Sn, graphene, N2, alpha-B12); for hBN the formation "
               "energy from alpha-B12 and N2. Lowest phonon frequency along the band path; values "
-              f"below {IMAG_TOL:.0f} cm^-1 indicate a dynamical instability.", ""]
+              f"below {IMAG_TOL:.0f} cm^-1 indicate a dynamical instability. * relaxation stopped "
+              "after the tiling was lost, well below the planar structure: dE is an upper bound.", ""]
     return "\n".join(lines)
 
 
@@ -612,7 +645,7 @@ def to_latex(rows: list[dict]) -> str:
         tiling = "$" + (r.get("tiling") or "-").replace(".", r"\!\cdot\!") + "$"
         kept = (r.get("tiling_kept") or "-").split(" ")[0]
         lines.append(f"{r['name'].replace('_', ' ')} & {tiling} & {_cell(r.get('a_A'), '{:.3f}')} "
-                     f"& {_cell(r.get('buckling_A'))} & {kept} & {_cell(de, '{:.0f}')} "
+                     f"& {_cell(r.get('buckling_A'))} & {kept} & {_cell(de, '{:.0f}')}{_stopped(r, '$^*$')} "
                      f"& {_cell(r.get('min_freq_cm'), '{:.0f}')} & {gap} & {soc} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"

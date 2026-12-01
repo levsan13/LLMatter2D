@@ -111,6 +111,43 @@ def test_post_skips_phonons_when_the_tiling_is_lost(runs):
     assert "tiling lost" in json.loads((d / "job.json").read_text())["skipped"]
 
 
+def _stopped_relax(energy_ry: float, a: float, el: str, second, z=(0.4, 0.6)) -> str:
+    """A relaxation stopped (EXIT file) before convergence: geometry of the last BFGS step."""
+    h = a * np.sqrt(3) / 2
+    return f"""
+!    total energy              =     {energy_ry + 0.02:.8f} Ry
+CELL_PARAMETERS (angstrom)
+   {a:.10f}   0.0000000000   0.0000000000
+  {-a / 2:.10f}   {h:.10f}   0.0000000000
+   0.0000000000   0.0000000000  20.0000000000
+
+ATOMIC_POSITIONS (crystal)
+{el}            0.3333333333        0.6666666667        {z[0]:.10f}
+{el}            {second[0]:.10f}        {second[1]:.10f}        {z[1]:.10f}
+
+!    total energy              =     {energy_ry:.8f} Ry
+     Program stopped by user request
+     JOB DONE.
+"""
+
+
+def test_stopped_relaxation_counts_only_below_planar_and_with_tiling_lost(runs):
+    d = runs / "stanene"
+    (d / "relax_planar.out").write_text(_fake_relax(-40.00, 4.67, (0.5, 0.5), "Sn"))
+    # 0.05 Ry (0.68 eV) lower, but still a honeycomb: keep relaxing, planar is chosen
+    (d / "relax_buckled.out").write_text(
+        _stopped_relax(-40.05, 4.6, "Sn", (0.6666666667, 0.3333333333)))
+    tag, _, _ = QE["relaxed_choice"](d)
+    assert tag == "planar"
+    # lower and no honeycomb left: accepted, and post skips phonons and bands
+    (d / "relax_buckled.out").write_text(
+        _stopped_relax(-40.05, 4.6, "Sn", (0.3433333333, 0.6566666667)))
+    tag, st, energies = QE["relaxed_choice"](d)
+    assert tag == "buckled (stopped before convergence)" and st.nat == 2
+    assert energies["buckled"] < energies["planar"]
+    assert QE["post"](d) == []
+
+
 def test_fft_dims_cover_the_cutoff():
     cell = np.array([[2.92, 0, 0], [1.46, 2.5288, 0], [0, 0, 20.0]])
     dims = QE["fft_dims"](cell, 480.0)
