@@ -220,9 +220,30 @@ def z_valence(path: Path) -> float:
     return float(m.group(1).replace("D", "E").replace("d", "e"))
 
 
+def _good_fft(n: int) -> bool:
+    for p in (2, 3, 5):
+        while n % p == 0:
+            n //= p
+    return n == 1
+
+
+def fft_dims(cell: np.ndarray, ecut_ry: float, multiple: int = 4) -> list[int]:
+    """FFT dimensions for a cutoff (as pw.x estimates them: 2 sqrt(ecut) |a| / 2pi + 1, in
+    bohr), rounded up to a multiple of `multiple` with prime factors 2, 3 and 5 only. Relaxed
+    cells keep symmetry operations with fractional translations; with the odd dimensions
+    pw.x may pick, ph.x stops with "FFT grid incompatible with symmetry"."""
+    dims = []
+    for v in np.asarray(cell, float):
+        n = 2 * int(math.sqrt(ecut_ry) * np.linalg.norm(v) / BOHR_TO_A / (2 * math.pi)) + 3
+        while n % multiple or not _good_fft(n):
+            n += 1
+        dims.append(n)
+    return dims
+
+
 def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodic=(True, True, False),
              kpts: list[int] | None = None, path=None, nbnd: int | None = None, soc: bool = False,
-             cell_dofree: str | None = None) -> str:
+             cell_dofree: str | None = None, fixed_fft: bool = False) -> str:
     ecutwfc, ecutrho = ECUT_FR if soc else ECUT
     control = {"calculation": calc, "prefix": prefix, "outdir": "./tmp",
                "pseudo_dir": pseudo["dir"], "tprnfor": True, "tstress": True}
@@ -237,6 +258,10 @@ def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodi
         system["nbnd"] = nbnd
     if soc:
         system.update({"noncolin": True, "lspinorb": True})
+    if fixed_fft:  # same even grids in scf, bands and ph.x (see fft_dims)
+        system.update(dict(zip(("nr1", "nr2", "nr3"), fft_dims(st.cell, ecutrho))))
+        if ecutrho > 4 * ecutwfc:
+            system.update(dict(zip(("nr1s", "nr2s", "nr3s"), fft_dims(st.cell, 4 * ecutwfc))))
     parts = [namelist("CONTROL", control), namelist("SYSTEM", system),
              namelist("ELECTRONS", {"conv_thr": 1e-10, "mixing_beta": 0.3})]
     if calc in ("relax", "vc-relax"):
@@ -391,8 +416,9 @@ def post(d: Path) -> list[str]:
     kq = kgrid(st.cell)
     nq = [max(2, math.ceil(n / 3)) for n in kq[:2]] + [1]
     files = {
-        "scf.in": pw_input("scf", st, pseudo, prefix="pw"),
-        "bands.in": pw_input("bands", st, pseudo, prefix="pw", path=path, nbnd=nbnd),
+        "scf.in": pw_input("scf", st, pseudo, prefix="pw", fixed_fft=True),
+        "bands.in": pw_input("bands", st, pseudo, prefix="pw", path=path, nbnd=nbnd,
+                             fixed_fft=True),
         "bands_pp.in": namelist("BANDS", {"prefix": "pw", "outdir": "./tmp",
                                           "filband": "bands.dat", "lsym": False}) + "\n",
         "ph.in": "phonons\n" + namelist("INPUTPH", {
@@ -410,9 +436,9 @@ def post(d: Path) -> list[str]:
     if fr_dir and set(st.species) & SOC_ELEMENTS:
         fr = _pseudos(fr_dir, sorted(set(st.species)), None)
         nelec_fr = sum(fr["zval"][el] for el in st.species)
-        files["scf_soc.in"] = pw_input("scf", st, fr, prefix="soc", soc=True)
+        files["scf_soc.in"] = pw_input("scf", st, fr, prefix="soc", soc=True, fixed_fft=True)
         files["bands_soc.in"] = pw_input("bands", st, fr, prefix="soc", path=path, soc=True,
-                                         nbnd=int(nelec_fr) + 4 * st.nat + 16)
+                                         nbnd=int(nelec_fr) + 4 * st.nat + 16, fixed_fft=True)
         files["bands_soc_pp.in"] = namelist("BANDS", {"prefix": "soc", "outdir": "./tmp",
                                                       "filband": "bands_soc.dat", "lsym": False}) + "\n"
         meta["nelec_soc"] = nelec_fr
