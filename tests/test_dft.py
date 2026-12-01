@@ -44,7 +44,8 @@ def test_setup_writes_candidates_benchmarks_and_references(runs):
     assert "nat = 12" in (runs / "ref_B_alpha" / "relax.in").read_text()
 
 
-def _fake_relax(energy_ry: float, a: float, z: tuple[float, float]) -> str:
+def _fake_relax(energy_ry: float, a: float, z: tuple[float, float], el: str = "Si",
+                second=(0.6666666667, 0.3333333333)) -> str:
     h = a * np.sqrt(3) / 2
     return f"""
 !    total energy              =     {energy_ry + 0.01:.8f} Ry
@@ -58,8 +59,8 @@ CELL_PARAMETERS (angstrom)
    0.0000000000   0.0000000000  20.0000000000
 
 ATOMIC_POSITIONS (crystal)
-Si            0.3333333333        0.6666666667        {z[0]:.10f}
-Si            0.6666666667        0.3333333333        {z[1]:.10f}
+{el}            0.3333333333        0.6666666667        {z[0]:.10f}
+{el}            {second[0]:.10f}        {second[1]:.10f}        {z[1]:.10f}
 End final coordinates
 !    total energy              =     {energy_ry:.8f} Ry
      the Fermi energy is    -4.2000 ev
@@ -95,6 +96,17 @@ def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
         n = int(scf.split(f"  {key} = ")[1].split()[0])
         assert n % 4 == 0
     assert "nr1s" not in (d / "scf_soc.in").read_text()  # norm-conserving: one grid
+
+
+def test_post_skips_phonons_when_the_tiling_is_lost(runs):
+    d = runs / "germanene"
+    # both atoms on top of each other in projection: no honeycomb left
+    broken = _fake_relax(-30.0, 4.06, (0.45, 0.55), "Ge", second=(0.3433333333, 0.6566666667))
+    (d / "relax_planar.out").write_text(broken)
+    (d / "relax_buckled.out").write_text(broken.replace("-30.0", "-29.9"))
+    assert QE["post"](d) == []
+    assert not (d / "scf.in").exists() and not (d / "ph.in").exists()
+    assert "tiling lost" in json.loads((d / "job.json").read_text())["skipped"]
 
 
 def test_fft_dims_cover_the_cutoff():

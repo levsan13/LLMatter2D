@@ -409,6 +409,13 @@ def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
 def post(d: Path) -> list[str]:
     meta = json.loads((d / "job.json").read_text(encoding="utf-8"))
     tag, st, energies = relaxed_choice(d)
+    meta.update({"relaxed_from": tag, "relax_energies_eV": energies})
+    if meta.get("tiling") and tiling_kept(st, meta["tiling"]) == "no":
+        # the candidate fails already (bonds broken, molecules formed): no phonons or bands;
+        # run.sh skips the steps whose inputs do not exist
+        meta["skipped"] = "tiling lost in the relaxation: no phonons, bands or SOC"
+        (d / "job.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        return []
     pseudo = meta["pseudo"]
     nelec = meta["nelec"]
     nbnd = int(nelec / 2) + 2 * st.nat + 8
@@ -506,6 +513,8 @@ def analyze_job(d: Path, refs: dict[str, float]) -> dict:
                 "b_A": round(float(np.linalg.norm(cell[1])), 4),
                 "buckling_A": round(float(np.ptp(st.pos[:, 2])), 3),
                 "tiling_kept": tiling_kept(st, meta["tiling"]) if meta.get("tiling") else None})
+    if meta.get("skipped"):
+        row["skipped"] = meta["skipped"]
     e_atom = min(energies.values()) / st.nat
     els = set(st.species)
     if len(els) == 1 and next(iter(els)) in refs:
@@ -640,7 +649,9 @@ def main(argv=None) -> None:
         for d in setup(a.pseudo_dir, a.pseudo_dir_fr, a.top, override, a.runs):
             print("wrote", d)
     elif a.cmd == "post":
-        print(a.job.name, "->", ", ".join(post(a.job)))
+        written = post(a.job)
+        print(a.job.name, "->", ", ".join(written) if written
+              else "tiling lost in the relaxation; phonons, bands and SOC skipped")
     else:
         analyze(a.runs)
 
