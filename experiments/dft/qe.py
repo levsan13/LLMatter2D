@@ -61,6 +61,7 @@ ECUT = (60.0, 480.0)
 ECUT_FR = (90.0, 360.0)
 DEGAUSS = 0.01     # Ry
 FLAT_WIDTH = 0.10  # eV: bands narrower than this along the path count as flat
+GAP_TOL = 0.01     # eV: band overlap below this is a touching point (zero gap), not a metal
 IMAG_TOL = -20.0   # cm^-1: lowest phonon frequency still counted as dynamically stable
 
 BENCHMARKS = [("graphene", ["C"]), ("silicene", ["Si"]), ("germanene", ["Ge"]),
@@ -425,8 +426,9 @@ def post(d: Path) -> list[str]:
 # --------------------------------------------------------------------------- analysis
 
 def band_summary(bands: np.ndarray, fermi: float, nocc: float, path, flat_window=3.0) -> dict:
-    """Gap from the occupied band count (metal if the filling is fractional or bands overlap),
-    flat bands within +/-flat_window eV of the Fermi level, degeneracies at path vertices."""
+    """Gap from the occupied band count (metal if the filling is fractional or the bands
+    overlap by more than GAP_TOL; a touching point such as a Dirac cone gives a zero gap),
+    and flat bands within +/-flat_window eV of the Fermi level."""
     out: dict = {}
     n = int(round(nocc))
     if abs(nocc - n) > 1e-6 or n <= 0 or n >= len(bands):
@@ -434,7 +436,7 @@ def band_summary(bands: np.ndarray, fermi: float, nocc: float, path, flat_window
     else:
         vb, cb = bands[n - 1], bands[n]
         gap = float(cb.min() - vb.max())
-        out["metal"] = gap <= 0
+        out["metal"] = gap < -GAP_TOL
         out["gap_eV"] = max(gap, 0.0)
         out["direct_gap_eV"] = float((cb - vb).min())
     width = bands.max(axis=1) - bands.min(axis=1)

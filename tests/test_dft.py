@@ -114,3 +114,8 @@ def test_band_summary_gap_metal_and_flat_bands():
     assert not s["metal"] and s["gap_eV"] == pytest.approx(2.0)
     assert s["flat_bands_eV"] == [pytest.approx(1.023, abs=1e-3)]
     assert QE["band_summary"](bands, 0.0, 1.5, None)["metal"]
+    dirac = np.array([[-1.0, -0.2, 0.0], [1.0, 0.2, 0.0005]])  # bands touch at the last k
+    s = QE["band_summary"](dirac, 0.0, 1, None)
+    assert not s["metal"] and s["gap_eV"] == pytest.approx(0.0005)
+    overlap = np.array([[-1.0, 0.3], [-0.3, 1.0]])
+    assert QE["band_summary"](overlap, 0.0, 1, None)["metal"]
