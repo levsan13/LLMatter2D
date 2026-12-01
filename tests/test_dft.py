@@ -96,7 +96,7 @@ def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
     assert "3.8700000000" in scf
     for key in ("nr1", "nr2", "nr3", "nr1s"):  # fixed, even FFT grids for ph.x
         n = int(scf.split(f"  {key} = ")[1].split()[0])
-        assert n % 4 == 0
+        assert n % 12 == 0
     assert "nr1s" not in (d / "scf_soc.in").read_text()  # norm-conserving: one grid
 
 
@@ -151,7 +151,7 @@ def test_stopped_relaxation_counts_only_below_planar_and_with_tiling_lost(runs):
 def test_fft_dims_cover_the_cutoff():
     cell = np.array([[2.92, 0, 0], [1.46, 2.5288, 0], [0, 0, 20.0]])
     dims = QE["fft_dims"](cell, 480.0)
-    assert all(n % 4 == 0 for n in dims)
+    assert all(n % 12 == 0 for n in dims)
     # pw.x needs at least 2 sqrt(ecut) |a| / 2pi + 1 points (|a| in bohr)
     need = [2 * np.sqrt(480.0) * np.linalg.norm(v) / 0.529177 / (2 * np.pi) + 1 for v in cell]
     assert all(n >= m for n, m in zip(dims, need))

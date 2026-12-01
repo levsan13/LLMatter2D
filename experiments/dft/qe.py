@@ -228,11 +228,13 @@ def _good_fft(n: int) -> bool:
     return n == 1
 
 
-def fft_dims(cell: np.ndarray, ecut_ry: float, multiple: int = 4) -> list[int]:
+def fft_dims(cell: np.ndarray, ecut_ry: float, multiple: int = 12) -> list[int]:
     """FFT dimensions for a cutoff (as pw.x estimates them: 2 sqrt(ecut) |a| / 2pi + 1, in
     bohr), rounded up to a multiple of `multiple` with prime factors 2, 3 and 5 only. Relaxed
-    cells keep symmetry operations with fractional translations; with the odd dimensions
-    pw.x may pick, ph.x stops with "FFT grid incompatible with symmetry"."""
+    cells keep symmetry operations with fractional translations (1/2 in the kagome cells,
+    2/3 in buckled germanene); with dimensions not divisible by their denominators, ph.x
+    stops with "FFT grid incompatible with symmetry" or "scale_sym_ops: incompatible FFT
+    grid". Multiples of 12 cover halves, thirds and quarters."""
     dims = []
     for v in np.asarray(cell, float):
         n = 2 * int(math.sqrt(ecut_ry) * np.linalg.norm(v) / BOHR_TO_A / (2 * math.pi)) + 3
