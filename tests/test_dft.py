@@ -92,6 +92,14 @@ def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
     assert "3.8700000000" in (d / "scf.in").read_text()
 
 
+def test_find_pseudo_accepts_short_names(tmp_path):
+    for name in ("Si.upf", "Sb.upf", "S_pbe.UPF", "Sn-sp_r.upf"):
+        (tmp_path / name).write_text("x")
+    assert QE["find_pseudo"](tmp_path, "Si") == "Si.upf"
+    assert QE["find_pseudo"](tmp_path, "S") == "S_pbe.UPF"
+    assert QE["find_pseudo"](tmp_path, "Sn") == "Sn-sp_r.upf"
+
+
 def test_run_script_computes_phonons_before_bands():
     """pw.x calculation='bands' overwrites the SCF data that ph.x reads."""
     script = (Path(__file__).parents[1] / "experiments" / "dft" / "run.sh").read_text()

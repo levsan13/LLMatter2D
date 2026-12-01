@@ -202,7 +202,8 @@ def namelist(name: str, values: dict) -> str:
 def find_pseudo(directory: Path, element: str, override: dict[str, str] | None = None) -> str:
     if override and element in override:
         return override[element]
-    pat = re.compile(rf"^{element.lower()}[._-].*\.upf$")
+    # Si.upf, si_pbe_v1.uspp.F.UPF, Si-sp.upf ... but not S.upf or Sb.upf for Si
+    pat = re.compile(rf"^{element.lower()}([._-].*)?\.upf$")
     hits = sorted(p.name for p in directory.iterdir() if pat.match(p.name.lower()))
     if len(hits) != 1:
         raise SystemExit(f"{'no' if not hits else 'several'} pseudopotential(s) for {element} in "
