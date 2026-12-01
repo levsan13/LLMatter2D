@@ -243,7 +243,8 @@ def fft_dims(cell: np.ndarray, ecut_ry: float, multiple: int = 4) -> list[int]:
 
 def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodic=(True, True, False),
              kpts: list[int] | None = None, path=None, nbnd: int | None = None, soc: bool = False,
-             cell_dofree: str | None = None, fixed_fft: bool = False) -> str:
+             cell_dofree: str | None = None, fixed_fft: bool = False,
+             nosym: bool = False) -> str:
     ecutwfc, ecutrho = ECUT_FR if soc else ECUT
     control = {"calculation": calc, "prefix": prefix, "outdir": "./tmp",
                "pseudo_dir": pseudo["dir"], "tprnfor": True, "tstress": True}
@@ -258,6 +259,8 @@ def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodi
         system["nbnd"] = nbnd
     if soc:
         system.update({"noncolin": True, "lspinorb": True})
+    if nosym:
+        system["nosym"] = True
     if fixed_fft:  # same even grids in scf, bands and ph.x (see fft_dims)
         system.update(dict(zip(("nr1", "nr2", "nr3"), fft_dims(st.cell, ecutrho))))
         if ecutrho > 4 * ecutwfc:
@@ -365,8 +368,13 @@ def setup(pseudo_dir: str, pseudo_dir_fr: str | None, top: int, override: dict,
         d.mkdir(parents=True, exist_ok=True)
         st = job["structure"]
         for tag, s in (("planar", st), ("buckled", buckled(st))):
+            # with an odd number of atoms the +/- displacements leave a few symmetry
+            # operations that the distorting cell breaks mid-relaxation ("checkallsym:
+            # not orthogonal operation", Ge and Sn kagome): relax without symmetry
+            nosym = tag == "buckled" and st.nat % 2 == 1
             (d / f"relax_{tag}.in").write_text(
-                pw_input("vc-relax", s, pseudo, prefix=tag, cell_dofree="2Dxy"), encoding="utf-8")
+                pw_input("vc-relax", s, pseudo, prefix=tag, cell_dofree="2Dxy", nosym=nosym),
+                encoding="utf-8")
         meta = {k: v for k, v in job.items() if k != "structure"}
         meta.update({"pseudo": pseudo, "pseudo_dir_fr": pseudo_dir_fr, "species": st.species,
                      "nelec": sum(pseudo["zval"][el] for el in st.species)})

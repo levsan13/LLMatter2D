@@ -38,6 +38,8 @@ def test_setup_writes_candidates_benchmarks_and_references(runs):
     z = [float(ln.split()[3]) for ln in buckled.split("ATOMIC_POSITIONS angstrom\n")[1]
          .split("K_POINTS")[0].strip().splitlines()]
     assert max(z) - min(z) == pytest.approx(2 * QE["BUCKLE"])
+    assert "nosym = .true." in buckled and "nosym" not in planar  # odd nat: no symmetry
+    assert "nosym" not in (runs / "graphene" / "relax_buckled.in").read_text()
     meta = json.loads((runs / "C_kagome" / "job.json").read_text())
     assert meta["nelec"] == 12 and meta["tiling"] == "3.6.3.6" and meta["rank"] == 2
     assert "K_POINTS gamma" in (runs / "ref_N2" / "relax.in").read_text()
