@@ -297,7 +297,9 @@ def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodi
 # --------------------------------------------------------------------------- QE output
 
 def parse_pw(text: str, input_cell: np.ndarray | None = None) -> dict:
-    out: dict = {"job_done": "JOB DONE" in text, "bfgs_converged": "bfgs converged" in text}
+    out: dict = {"job_done": "JOB DONE" in text, "bfgs_converged": "bfgs converged" in text,
+                 # pw.x prints JOB DONE even after an SCF cycle that did not converge
+                 "scf_failed": "convergence NOT achieved" in text}
     energies = re.findall(r"^!\s+total energy\s+=\s+([-0-9.]+)\s+Ry", text, re.M)
     out["energy_eV"] = float(energies[-1]) * RY_TO_EV if energies else None
     fermi = re.findall(r"the Fermi energy is\s+([-0-9.]+)\s+ev", text)
@@ -424,7 +426,8 @@ def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
         res = parse_pw(out.read_text(encoding="utf-8", errors="replace"))
         if res["energy_eV"] is None or "pos" not in res:
             continue
-        if res["job_done"] and res["bfgs_converged"] and not res.get("last_step_geometry"):
+        if res["job_done"] and res["bfgs_converged"] and not res["scf_failed"] \
+                and not res.get("last_step_geometry"):
             results[tag] = res
         else:
             partial[tag] = res
@@ -433,10 +436,21 @@ def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
     best = min(r["energy_eV"] for r in results.values())
     unconverged = set()
     for tag, res in partial.items():
-        if tiling and res["energy_eV"] < best - ACCEPT_UNCONVERGED \
-                and tiling_kept(Struct(res["cell"], res["species"], res["pos"]), tiling) == "no":
-            results[tag] = res
-            unconverged.add(tag)
+        if res["energy_eV"] >= best - ACCEPT_UNCONVERGED:
+            continue
+        lost = tiling and tiling_kept(Struct(res["cell"], res["species"], res["pos"]),
+                                      tiling) == "no"
+        if not lost:
+            # a stopped or failed relaxation already well below the converged one, with the
+            # tiling kept: the converged structure is not the minimum, so phonons on it would
+            # be wrong (stanene on Apolo). Finish this relaxation first.
+            why = "SCF did not converge" if res["scf_failed"] else "not converged"
+            raise SystemExit(
+                f"{d.name}: relax_{tag} ({why}) is {best - res['energy_eV']:.2f} eV per cell "
+                f"below the converged relaxation and keeps the tiling; restart it from its "
+                f"last geometry (e.g. lower mixing_beta) before post")
+        results[tag] = res
+        unconverged.add(tag)
     tag = min(results, key=lambda t: results[t]["energy_eV"])
     r = results[tag]
     label = f"{tag} (stopped before convergence)" if tag in unconverged else tag

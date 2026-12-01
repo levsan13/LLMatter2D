@@ -134,11 +134,22 @@ ATOMIC_POSITIONS (crystal)
 def test_stopped_relaxation_counts_only_below_planar_and_with_tiling_lost(runs):
     d = runs / "stanene"
     (d / "relax_planar.out").write_text(_fake_relax(-40.00, 4.67, (0.5, 0.5), "Sn"))
-    # 0.05 Ry (0.68 eV) lower, but still a honeycomb: keep relaxing, planar is chosen
+    # 0.05 Ry (0.68 eV) lower but still a honeycomb: the planar one is not the minimum,
+    # so neither is chosen and the relaxation must be finished first
     (d / "relax_buckled.out").write_text(
         _stopped_relax(-40.05, 4.6, "Sn", (0.6666666667, 0.3333333333)))
-    tag, _, _ = QE["relaxed_choice"](d)
-    assert tag == "planar"
+    with pytest.raises(SystemExit, match="keeps the tiling"):
+        QE["relaxed_choice"](d)
+    # the same with an SCF failure (pw.x still writes JOB DONE)
+    (d / "relax_buckled.out").write_text(
+        _stopped_relax(-40.05, 4.6, "Sn", (0.6666666667, 0.3333333333))
+        .replace("Program stopped by user request", "convergence NOT achieved after 100 iterations"))
+    with pytest.raises(SystemExit, match="SCF did not converge"):
+        QE["relaxed_choice"](d)
+    # slightly lower only (< 0.1 eV per cell): the converged planar relaxation stands
+    (d / "relax_buckled.out").write_text(
+        _stopped_relax(-40.004, 4.6, "Sn", (0.6666666667, 0.3333333333)))
+    assert QE["relaxed_choice"](d)[0] == "planar"
     # lower and no honeycomb left: accepted, and post skips phonons and bands
     (d / "relax_buckled.out").write_text(
         _stopped_relax(-40.05, 4.6, "Sn", (0.3433333333, 0.6566666667)))
