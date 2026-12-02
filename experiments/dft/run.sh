@@ -63,6 +63,10 @@ run_job() {
         done
     fi
     step "$PW" scf.in || return 1
+    # a phonon run cut short (node failure, time limit) resumes from the q points it finished
+    if [ -f ph.out ] && ! finished ph.out && ! grep -q recover ph.in; then
+        sed -i 's/^&INPUTPH$/&\n  recover = .true./' ph.in
+    fi
     step "$PH" ph.in || return 1
     step "$Q2R" q2r.in stdin || return 1
     step "$MATDYN" matdyn.in stdin || return 1

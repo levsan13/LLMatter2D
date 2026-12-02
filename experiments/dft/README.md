@@ -46,7 +46,9 @@ PW="mpirun -np 16 pw.x" PH="mpirun -np 16 ph.x" bash experiments/dft/run.sh
 `setup` finds one pseudopotential per element by its file name (`C.pbe...`, `c_pbe...`); if a
 directory holds several, choose with `--pseudo C=FILE`. Run a single job first to check the
 settings and the timing, e.g. `bash experiments/dft/run.sh graphene`. `run.sh` skips finished
-steps, so it can be stopped and restarted; with a GPU build of QE use one MPI rank per GPU.
+steps, so it can be stopped and restarted; a phonon run that was cut short (node failure,
+time limit) resumes with `recover = .true.` from the q points it had finished. With a GPU
+build of QE use one MPI rank per GPU.
 
 ## Results
 
@@ -58,6 +60,18 @@ steps, so it can be stopped and restarted; with a GPU build of QE use one MPI ra
   frequency (below -20 cm^-1 counts as unstable), band gap with and without SOC and flat
   bands within 3 eV of the Fermi level, to compare with the tight-binding features of
   Table I.
+
+When the jobs are split between machines, copy each machine's `dft_summary.json` and join
+them with
+
+```bash
+python experiments/dft/qe.py merge apolo=dft_summary_apolo.json levy=dft_summary_levy.json
+```
+
+which keeps, for every structure, the row of the machine that got furthest and warns if the
+elemental reference energies of the machines differ by more than 1 meV/atom (every energy
+above the reference is taken against the references of the machine that relaxed the
+structure).
 
 The raw outputs stay in `experiments/dft/runs/` (not versioned); copy the relaxed structures
 and the `.out` files worth keeping before deleting it.

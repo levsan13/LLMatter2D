@@ -91,6 +91,7 @@ def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
     bands = (d / "bands.in").read_text()
     assert "K_POINTS crystal_b" in bands and "! K" in bands and "nbnd" in bands
     assert "lspinorb = .true." in (d / "scf_soc.in").read_text()
+    assert "disk_io = 'low'" in bands and "disk_io" not in (d / "scf.in").read_text()
     assert "q_in_band_form = .true." in (d / "matdyn.in").read_text()
     scf = (d / "scf.in").read_text()
     assert "3.8700000000" in scf
@@ -182,6 +183,8 @@ def test_run_script_computes_phonons_before_bands():
     order = [script.index(s) for s in ('step "$PW" scf.in', 'step "$PH" ph.in',
                                        'step "$MATDYN" matdyn.in', 'step "$PW" bands.in')]
     assert order == sorted(order)
+    # an interrupted ph.x run restarts from the q points it already finished
+    assert "recover = .true." in script and script.index("recover") < script.index('step "$PH"')
 
 
 def test_kpath_square_and_hexagonal():
@@ -203,3 +206,29 @@ def test_band_summary_gap_metal_and_flat_bands():
     assert not s["metal"] and s["gap_eV"] == pytest.approx(0.0005)
     overlap = np.array([[-1.0, 0.3], [-0.3, 1.0]])
     assert QE["band_summary"](overlap, 0.0, 1, None)["metal"]
+
+
+def test_merge_keeps_the_most_complete_row_and_checks_references(capsys):
+    apolo = {"reference_energies_eV_per_atom": {"C": -250.9406, "Sn": -2221.0142},
+             "structures": [
+                 {"name": "C_kagome", "kind": "candidate", "rank": 2, "status": "relaxation missing"},
+                 {"name": "stanene", "kind": "benchmark", "rank": None, "status": "relaxed",
+                  "dE_ref_meV": 438.3},
+                 {"name": "N_truncated-hexagonal", "kind": "candidate", "rank": 8,
+                  "status": "relaxed", "skipped": "tiling lost"}]}
+    levy = {"reference_energies_eV_per_atom": {"C": -250.9409, "Si": -155.3785},
+            "structures": [
+                {"name": "C_kagome", "kind": "candidate", "rank": 2, "status": "relaxed",
+                 "min_freq_cm": -300.0, "gap_eV": 0.0},
+                {"name": "stanene", "kind": "benchmark", "rank": None, "status": "relaxed",
+                 "dE_ref_meV": 440.0}]}
+    m = QE["merge"]({"apolo": apolo, "levy": levy})
+    rows = {r["name"]: r for r in m["structures"]}
+    assert rows["C_kagome"]["machine"] == "levy" and rows["C_kagome"]["min_freq_cm"] == -300.0
+    assert rows["stanene"]["machine"] == "apolo"  # tie: first machine listed
+    assert rows["N_truncated-hexagonal"]["machine"] == "apolo"
+    assert m["reference_spread_meV_per_atom"] == {"C": pytest.approx(0.3)}
+    assert m["reference_energies_eV_per_atom"]["Si"] == -155.3785
+    assert "warning" not in capsys.readouterr().err
+    QE["merge"]({"apolo": apolo, "levy": levy}, ref_tol_meV=0.1)
+    assert "warning" in capsys.readouterr().err

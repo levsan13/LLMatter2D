@@ -13,7 +13,9 @@ All notable changes to LLMatter2D are listed here. The project follows
 - `experiments/dft/`: Quantum ESPRESSO workflow for the DFT validation of the Archimedean
   candidates (`qe.py setup/post/analyze`, `run.sh`): planar and buckled relaxations of the
   in-plane cell, bands with and without SOC, phonons, energy above the elemental reference
-  (alpha-B12 from Materials Project mp-160 in `references/`), five benchmarks.
+  (alpha-B12 from Materials Project mp-160 in `references/`), five benchmarks. `qe.py merge`
+  joins the summaries of runs split between machines; interrupted phonon runs resume from
+  the q points already done.
 
 ### Changed
 - README, CITATION.cff and the knowledge-base snapshot README cite the archived version 0.1.0

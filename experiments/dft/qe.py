@@ -253,8 +253,8 @@ def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodi
                "pseudo_dir": pseudo["dir"], "tprnfor": True, "tstress": True}
     if calc in ("relax", "vc-relax"):
         control.update({"forc_conv_thr": 1e-4, "etot_conv_thr": 1e-6, "nstep": 200})
-    if calc == "bands":
-        control["verbosity"] = "high"
+    if calc == "bands":  # wavefunctions in memory: bands.x (lsym=False) reads only eigenvalues
+        control.update({"verbosity": "high", "disk_io": "low"})
     system = {"ibrav": 0, "nat": st.nat, "ntyp": len(dict.fromkeys(st.species)),
               "ecutwfc": ecutwfc, "ecutrho": ecutrho,
               "occupations": "smearing", "smearing": "mv", "degauss": DEGAUSS}
@@ -667,6 +667,17 @@ def to_latex(rows: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _write_summary(summary: dict, results: Path, tables: Path) -> None:
+    rows = summary["structures"]
+    rows.sort(key=lambda r: (r["kind"] != "candidate", r.get("rank") or 0, r["name"]))
+    results.mkdir(parents=True, exist_ok=True)
+    tables.mkdir(parents=True, exist_ok=True)
+    (results / "dft_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    (tables / "dft.md").write_text(to_markdown(rows), encoding="utf-8")
+    (tables / "dft.tex").write_text(to_latex(rows), encoding="utf-8")
+    print(to_markdown(rows))
+
+
 def analyze(runs: Path = RUNS, results: Path = EXPERIMENTS / "results",
             tables: Path = EXPERIMENTS / "tables") -> list[dict]:
     refs = reference_energies(runs)
@@ -675,16 +686,45 @@ def analyze(runs: Path = RUNS, results: Path = EXPERIMENTS / "results",
         meta_path = d / "job.json"
         if meta_path.exists() and json.loads(meta_path.read_text(encoding="utf-8"))["kind"] != "reference":
             rows.append(analyze_job(d, refs))
-    rows.sort(key=lambda r: (r["kind"] != "candidate", r.get("rank") or 0, r["name"]))
-    results.mkdir(parents=True, exist_ok=True)
-    tables.mkdir(parents=True, exist_ok=True)
-    (results / "dft_summary.json").write_text(
-        json.dumps({"reference_energies_eV_per_atom": refs, "structures": rows}, indent=1),
-        encoding="utf-8")
-    (tables / "dft.md").write_text(to_markdown(rows), encoding="utf-8")
-    (tables / "dft.tex").write_text(to_latex(rows), encoding="utf-8")
-    print(to_markdown(rows))
+    _write_summary({"reference_energies_eV_per_atom": refs, "structures": rows}, results, tables)
     return rows
+
+
+def _completeness(row: dict) -> int:
+    """How far the workflow got for one structure (a skipped job is complete after relaxing)."""
+    if row.get("status") != "relaxed":
+        return 0
+    if row.get("skipped"):
+        return 4
+    return 1 + sum(k in row for k in ("min_freq_cm", "gap_eV", "gap_soc_eV"))
+
+
+def merge(summaries: dict[str, dict], ref_tol_meV: float = 1.0) -> dict:
+    """Join the summaries written by `analyze` on several machines.
+
+    Each structure keeps the most complete row (ties go to the machine listed first), labelled
+    with its machine. The elemental references must agree between machines, since every dE is
+    taken against the references of the machine that relaxed the structure.
+    """
+    refs: dict[str, dict[str, float]] = {}
+    best: dict[str, dict] = {}
+    for machine, s in summaries.items():
+        for el, e in s.get("reference_energies_eV_per_atom", {}).items():
+            refs.setdefault(el, {})[machine] = e
+        for row in s["structures"]:
+            cur = best.get(row["name"])
+            if cur is None or _completeness(row) > _completeness(cur):
+                best[row["name"]] = {**row, "machine": machine}
+    spread = {el: round(1000 * (max(v.values()) - min(v.values())), 2)
+              for el, v in refs.items() if len(v) > 1}
+    off = {el: d for el, d in spread.items() if d > ref_tol_meV}
+    if off:
+        print(f"warning: elemental references differ by more than {ref_tol_meV} meV/atom "
+              f"between machines: {off}", file=sys.stderr)
+    return {"machines": list(summaries),
+            "reference_energies_eV_per_atom": {el: min(v.values()) for el, v in refs.items()},
+            "reference_spread_meV_per_atom": spread,
+            "structures": list(best.values())}
 
 
 def main(argv=None) -> None:
@@ -700,6 +740,8 @@ def main(argv=None) -> None:
     s.add_argument("job", type=Path)
     s = sub.add_parser("analyze")
     s.add_argument("--runs", type=Path, default=RUNS)
+    s = sub.add_parser("merge", help="join dft_summary.json files written on several machines")
+    s.add_argument("summary", nargs="+", metavar="MACHINE=JSON")
     a = p.parse_args(argv)
     if a.cmd == "setup":
         override = dict(x.split("=", 1) for x in a.pseudo)
@@ -709,6 +751,12 @@ def main(argv=None) -> None:
         written = post(a.job)
         print(a.job.name, "->", ", ".join(written) if written
               else "tiling lost in the relaxation; phonons, bands and SOC skipped")
+    elif a.cmd == "merge":
+        summaries = {}
+        for item in a.summary:
+            machine, path = item.split("=", 1)
+            summaries[machine] = json.loads(Path(path).read_text(encoding="utf-8"))
+        _write_summary(merge(summaries), EXPERIMENTS / "results", EXPERIMENTS / "tables")
     else:
         analyze(a.runs)
 
