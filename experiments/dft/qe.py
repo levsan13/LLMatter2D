@@ -621,7 +621,10 @@ def reference_energies(runs: Path) -> dict[str, float]:
 
 
 def _cell(v, fmt="{:.2f}"):
-    return "-" if v is None else fmt.format(v)
+    if v is None:
+        return "-"
+    text = fmt.format(v)
+    return text[1:] if text.startswith("-") and float(text) == 0 else text  # no "-0"
 
 
 def _stopped(r: dict, mark: str = "*") -> str:
@@ -654,13 +657,16 @@ def to_latex(rows: list[dict]) -> str:
              r"Structure & Tiling & $a$ (\AA) & $\Delta z$ (\AA) & Tiling kept & "
              r"$\Delta E$ (meV/atom) & $\omega_\mathrm{min}$ (cm$^{-1}$) & "
              r"$E_g$ (eV) & $E_g^\mathrm{SOC}$ (eV) \\", r"\midrule"]
-    for r in rows:
+    for i, r in enumerate(rows):
+        if i and r["kind"] != rows[i - 1]["kind"]:
+            lines.append(r"\midrule")
         gap = "metal" if r.get("metal") else _cell(r.get("gap_eV"), "{:.3f}")
         soc = "metal" if r.get("metal_soc") else _cell(r.get("gap_soc_eV"), "{:.3f}")
         de = r.get("dE_ref_meV", r.get("dH_f_meV"))
         tiling = "$" + (r.get("tiling") or "-").replace(".", r"\!\cdot\!") + "$"
         kept = (r.get("tiling_kept") or "-").split(" ")[0]
-        lines.append(f"{r['name'].replace('_', ' ')} & {tiling} & {_cell(r.get('a_A'), '{:.3f}')} "
+        name = r["name"].split("_")[0] if r["kind"] == "candidate" else r["name"]
+        lines.append(f"{name} & {tiling} & {_cell(r.get('a_A'), '{:.3f}')} "
                      f"& {_cell(r.get('buckling_A'))} & {kept} & {_cell(de, '{:.0f}')}{_stopped(r, '$^*$')} "
                      f"& {_cell(r.get('min_freq_cm'), '{:.0f}')} & {gap} & {soc} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -669,7 +675,10 @@ def to_latex(rows: list[dict]) -> str:
 
 def _write_summary(summary: dict, results: Path, tables: Path) -> None:
     rows = summary["structures"]
-    rows.sort(key=lambda r: (r["kind"] != "candidate", r.get("rank") or 0, r["name"]))
+    order = {name: i for i, (name, _) in enumerate(BENCHMARKS)}
+    order["hBN"] = 0.5  # after graphene: the two flat honeycombs, then the buckled ones
+    rows.sort(key=lambda r: (r["kind"] != "candidate", r.get("rank") or order.get(r["name"], 99),
+                             r["name"]))
     results.mkdir(parents=True, exist_ok=True)
     tables.mkdir(parents=True, exist_ok=True)
     (results / "dft_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
