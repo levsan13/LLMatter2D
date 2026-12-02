@@ -101,6 +101,20 @@ def test_post_keeps_lower_energy_relaxation_and_writes_inputs(runs):
     assert "nr1s" not in (d / "scf_soc.in").read_text()  # norm-conserving: one grid
 
 
+def test_analyze_treats_empty_outputs_as_missing(runs):
+    """A full disk leaves 0-byte bands/phonon files; analyze must report them as missing."""
+    d = runs / "silicene"
+    (d / "scf.out").write_text(_fake_relax(-22.05, 3.87, (0.511, 0.489)))
+    (d / "scf_soc.out").write_text(_fake_relax(-22.05, 3.87, (0.511, 0.489)))
+    for name in ("matdyn.freq.gp", "bands.dat.gnu", "bands_soc.dat.gnu"):
+        (d / name).write_text("")
+    row = QE["analyze_job"](d, {"Si": -11.0 * QE["RY_TO_EV"]})
+    assert row["status"] == "relaxed" and "dE_ref_meV" in row
+    assert not {"min_freq_cm", "gap_eV", "gap_soc_eV"} & set(row)
+    for name in ("matdyn.freq.gp", "bands.dat.gnu", "bands_soc.dat.gnu", "scf.out", "scf_soc.out"):
+        (d / name).unlink()
+
+
 def test_post_skips_phonons_when_the_tiling_is_lost(runs):
     d = runs / "germanene"
     # both atoms on top of each other in projection: no honeycomb left

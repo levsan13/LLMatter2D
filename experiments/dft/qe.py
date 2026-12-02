@@ -364,6 +364,11 @@ def read_matdyn_gp(path: Path) -> np.ndarray:
     return np.loadtxt(path, ndmin=2)
 
 
+def _nonempty(path: Path) -> bool:
+    """True if the file exists and has content (a step killed by a full disk leaves 0-byte files)."""
+    return path.exists() and path.stat().st_size > 0
+
+
 def read_bands_gnu(path: Path) -> np.ndarray:
     """bands.x *.gnu file -> array (nbands, nk) of energies in eV."""
     blocks, cur = [], []
@@ -590,17 +595,17 @@ def analyze_job(d: Path, refs: dict[str, float]) -> dict:
     elif els <= set(refs):
         row["dH_f_meV"] = round(1000 * (e_atom - sum(refs[s] for s in st.species) / st.nat), 1)
     gp = d / "matdyn.freq.gp"
-    if gp.exists():
+    if _nonempty(gp):
         freqs = read_matdyn_gp(gp)[:, 1:]
         row["min_freq_cm"] = round(float(freqs.min()), 1)
         row["dyn_stable"] = bool(freqs.min() > IMAG_TOL)
     scf = d / "scf.out"
     gnu = d / "bands.dat.gnu"
-    if scf.exists() and gnu.exists():
+    if scf.exists() and _nonempty(gnu):
         fermi = parse_pw(scf.read_text(encoding="utf-8", errors="replace"))["fermi_eV"]
         row.update(band_summary(read_bands_gnu(gnu), fermi, meta["nelec"] / 2, meta.get("path")))
     scf_soc, gnu_soc = d / "scf_soc.out", d / "bands_soc.dat.gnu"
-    if scf_soc.exists() and gnu_soc.exists() and "nelec_soc" in meta:
+    if scf_soc.exists() and _nonempty(gnu_soc) and "nelec_soc" in meta:
         fermi = parse_pw(scf_soc.read_text(encoding="utf-8", errors="replace"))["fermi_eV"]
         soc = band_summary(read_bands_gnu(gnu_soc), fermi, meta["nelec_soc"], meta.get("path"))
         row["gap_soc_eV"] = soc["gap_eV"]
