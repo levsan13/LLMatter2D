@@ -242,3 +242,13 @@ def test_latex_table_names_candidates_by_formula_and_separates_benchmarks():
     tex = QE["to_latex"](rows)
     assert "\nC & $3" + r"\!\cdot\!12^2$ & 5.193 & 0.00 & yes & 976 & 0 & 0.000 & - \\" in tex
     assert tex.index("graphene") > tex.index(r"\midrule", tex.index("C &"))
+
+
+def test_hexagonal_k_mesh_contains_k():
+    """Silicene got 13x13 (no K): the Fermi shift of ph.x diverged at Gamma (-3250 cm^-1)."""
+    for a in (2.4668, 3.8682, 4.0411, 4.675, 5.1929):
+        cell = np.array([[a, 0, 0], [-a / 2, a * np.sqrt(3) / 2, 0], [0, 0, 20.0]])
+        k = QE["kgrid"](cell)
+        assert k[0] == k[1] and k[0] % 3 == 0 and k[2] == 1
+        assert k[0] >= np.linalg.norm(QE["reciprocal"](cell)[0]) / QE["KSPACING"]
+    assert QE["kgrid"](np.diag([4.0, 4.4, 20.0]))[:2] == [11, 10]  # other cells unchanged

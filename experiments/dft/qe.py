@@ -159,10 +159,26 @@ def reciprocal(cell: np.ndarray) -> np.ndarray:
     return 2 * np.pi * np.linalg.inv(cell).T
 
 
+def is_hexagonal(cell: np.ndarray, tol: float = 1e-3) -> bool:
+    a1, a2 = cell[0], cell[1]
+    n1, n2 = np.linalg.norm(a1), np.linalg.norm(a2)
+    return abs(n1 - n2) < tol * n1 and abs(abs(a1 @ a2) / (n1 * n2) - 0.5) < tol
+
+
 def kgrid(cell: np.ndarray, periodic=(True, True, False), spacing: float = KSPACING) -> list[int]:
+    """Monkhorst-Pack mesh with at most `spacing` between k points.
+
+    On hexagonal cells the in-plane divisions are rounded up to a multiple of 3, so that the
+    mesh contains K. Without K a Dirac semimetal (silicene, stanene) has almost no states at
+    the Fermi level, and the Fermi-energy shift that ph.x computes at Gamma diverges, giving
+    spurious imaginary frequencies of thousands of cm^-1 for the fully symmetric mode.
+    """
     b = reciprocal(cell)
-    return [max(1, math.ceil(np.linalg.norm(b[i]) / spacing)) if periodic[i] else 1
-            for i in range(3)]
+    k = [max(1, math.ceil(np.linalg.norm(b[i]) / spacing)) if periodic[i] else 1
+         for i in range(3)]
+    if periodic[0] and periodic[1] and is_hexagonal(cell):
+        k[0] = k[1] = 3 * math.ceil(max(k[0], k[1]) / 3)
+    return k
 
 
 def kpath(cell: np.ndarray, npts: int = 160) -> list[tuple[str, tuple[float, float, float], int]]:
