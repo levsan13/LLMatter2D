@@ -181,10 +181,16 @@ def write_candidates(candidates: list[Candidate], directory: str | Path) -> Path
 
 
 def review_with_llm(candidates: list[Candidate], pipeline, top: int = 10,
-                    question: str | None = None):
-    """Ask the RAG pipeline (task ``predict``) to rank and critique the short list."""
+                    question: str | None = None, numbered: bool = False):
+    """Ask the RAG pipeline (task ``predict``) to rank and critique the short list.
+
+    With ``numbered`` each candidate is prefixed by C1, C2, ... so that the answer can refer
+    to it by a short label (small models mis-copy long identifiers; square brackets are
+    left to record citations).
+    """
     shortlist = candidates[:top]
-    block = "<candidates>\n" + "\n".join(c.describe() for c in shortlist) + "\n</candidates>"
+    lines = [(f"C{i}: " if numbered else "") + c.describe() for i, c in enumerate(shortlist, 1)]
+    block = "<candidates>\n" + "\n".join(lines) + "\n</candidates>"
     elements = sorted({el for c in shortlist for el in c.elements})
     query = (f"2D materials of {', '.join(elements)}; Archimedean lattices "
              + ", ".join(sorted({c.lattice.alias for c in shortlist})))

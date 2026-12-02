@@ -77,6 +77,21 @@ of a desktop computer that queried LM Studio over the local network
 (`LMSTUDIO_HOST=http://<host>:1234`, directly or through an SSH tunnel). Times per answer in
 `tables/answers.md` are wall-clock times measured at that client.
 
+Review of the short list: `experiments/scripts/review_candidates.py` gives the twelve
+candidates of Table II to a model with the records retrieved from the knowledge base (as
+`llmatter2d predict` does) and asks for a verdict per candidate before any DFT, three runs per
+model:
+
+```bash
+python experiments/scripts/review_candidates.py --llm lmstudio:meta-llama-3.1-8b-instruct \
+    --tag llama-3.1-8b --run 1
+python experiments/scripts/table_review.py   # verdicts against experiments/results/dft_summary.json
+```
+
+The answers are in `results/review_<tag>[_run<N>].json` and `.md`. The Llama-3.1-8B runs used
+the same server as the benchmark; the gpt-oss-20b runs used a second server with the same GPU
+model, because the first one failed to load Gemma-3 and gpt-oss models on that day.
+
 Knowledge-base snapshot: `python experiments/scripts/make_kb_snapshot.py` bundles the converted
 records (`data/raw/*.jsonl`) and both indexed knowledge bases into
 `dist/LLMatter2D-kb-<date>.zip`, with a README listing sources, licences (MC2D and
