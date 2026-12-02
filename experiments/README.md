@@ -88,9 +88,10 @@ python experiments/scripts/review_candidates.py --llm lmstudio:meta-llama-3.1-8b
 python experiments/scripts/table_review.py   # verdicts against experiments/results/dft_summary.json
 ```
 
-The answers are in `results/review_<tag>[_run<N>].json` and `.md`. The Llama-3.1-8B runs used
-the same server as the benchmark; the gpt-oss-20b runs used a second server with the same GPU
-model, because the first one failed to load Gemma-3 and gpt-oss models on that day.
+The answers are in `results/review_<tag>[_run<N>].json` and `.md`. The Llama-3.1-8B and
+Gemma-3-12B runs used the same server as the benchmark; the gpt-oss-20b runs used a second
+server with the same GPU model, because the first one failed to load gpt-oss at the time. A
+run that gives no verdict for a candidate is left out of that candidate's count.
 
 Knowledge-base snapshot: `python experiments/scripts/make_kb_snapshot.py` bundles the converted
 records (`data/raw/*.jsonl`) and both indexed knowledge bases into

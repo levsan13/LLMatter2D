@@ -51,8 +51,9 @@ def compare(reviews: dict[str, list[dict]], dft_rows: dict[str, dict]) -> list[d
         n = str(c["n"])
         row = {"n": c["n"], "formula": c["formula"], "tiling": c["tiling"],
                "dft": dft_outcome(dft_rows.get(f"{c['formula']}_{c['alias']}"))}
-        for tag, recs in reviews.items():
-            row[tag] = (sum(r["verdicts"].get(n) == "plausible" for r in recs), len(recs))
+        for tag, recs in reviews.items():  # (plausible, runs that gave a verdict)
+            given = [r["verdicts"][n] for r in recs if n in r["verdicts"]]
+            row[tag] = (given.count("plausible"), len(given))
         rows.append(row)
     return rows
 

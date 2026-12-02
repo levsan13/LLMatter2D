@@ -31,6 +31,7 @@ def test_comparison_counts_runs_and_baseline():
            "N_truncated-hexagonal": {"status": "relaxed", "tiling_kept": "no"}}
     rows = TABLE["compare"]({"m": runs}, dft)
     assert [r["dft"] for r in rows] == ["stable", "lost", "pending"]
+    assert rows[2]["m"] == (1, 1)  # run 2 gave no verdict for candidate 3
     assert rows[0]["m"] == (2, 2) and rows[1]["m"] == (1, 2)
     assert TABLE["agreement"](rows, "m") == (3, 4)
     assert TABLE["agreement"](rows, "m", always_implausible=True) == (2, 4)
