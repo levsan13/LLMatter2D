@@ -5,6 +5,8 @@ All notable changes to LLMatter2D are listed here. The project follows
 
 ## 0.1.0 (2026-12-07)
 
+Archived on Zenodo: [10.5281/zenodo.24946515](https://doi.org/10.5281/zenodo.24946515).
+
 First release of the code-only repository, with the experiments and the DFT validation of
 the accompanying article. It replaces a first 0.1.0 release of 2026-11-30 (Zenodo
 doi:10.5281/zenodo.24693361), withdrawn because it lacked `experiments/`. Development

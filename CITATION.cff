@@ -15,6 +15,11 @@ authors:
     affiliation: Universidade Federal do Ceará
 version: 0.1.0
 date-released: 2026-12-07
+doi: 10.5281/zenodo.24946515
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24946515
+    description: Version 0.1.0 (https://zenodo.org/records/24946515)
 license: MIT
 repository-code: "https://github.com/levsan13/LLMatter2D"
 keywords:
