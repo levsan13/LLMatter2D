@@ -3,9 +3,19 @@
 All notable changes to LLMatter2D are listed here. The project follows
 [semantic versioning](https://semver.org).
 
-## 0.2.0 (2026-12-07)
+## 0.1.0 (2026-12-07)
 
-### Added
+First release of the code-only repository, with the experiments and the DFT validation of
+the accompanying article. It replaces a first 0.1.0 release of 2026-11-30 (Zenodo
+doi:10.5281/zenodo.24693361), withdrawn because it lacked `experiments/`. Development
+versions published in October and November 2026 (0.1.1 to 0.3.0), which also contained the
+manuscript, were withdrawn from GitHub as well.
+
+The release assets include `LLMatter2D-kb-2026-10-29.zip`: the converted MC2D and
+JARVIS-DFT records and both indexed knowledge bases (CC BY 4.0, with sources, citations and
+SHA-256 checksums), so the benchmark can be repeated without downloading the databases.
+
+### Experiments and DFT validation
 - `experiments/`: the scripts that regenerate every figure, table and benchmark result of
   the article (`experiments/reproduce.py`, `experiments/scripts/`), the generated figures and
   tables, and all per-question outputs (`experiments/results/`), with their tests and the CI
@@ -13,36 +23,15 @@ All notable changes to LLMatter2D are listed here. The project follows
 - `experiments/dft/`: Quantum ESPRESSO workflow for the DFT validation of the Archimedean
   candidates (`qe.py setup/post/analyze`, `run.sh`): planar and buckled relaxations of the
   in-plane cell, bands with and without SOC, phonons, energy above the elemental reference
-  (alpha-B12 from Materials Project mp-160 in `references/`), five benchmarks. `qe.py merge`
-  joins the summaries of runs split between machines; interrupted phonon runs resume from
-  the q points already done. The DFT results of the manuscript (`results/dft_summary*.json`,
-  `tables/dft.*`).
+  (alpha-B12 from Materials Project mp-160 in `references/`), five benchmarks. k meshes of
+  hexagonal cells are multiples of 3, so they contain K (without K the Fermi-energy shift of
+  ph.x diverges at Gamma for Dirac semimetals). `qe.py merge` joins the summaries of runs
+  split between machines; interrupted phonon runs resume from the q points already done;
+  empty outputs left by a step killed by a full disk count as missing. The DFT results of
+  the article are in `results/dft_summary*.json` and `tables/dft.*`.
 - `experiments/scripts/review_candidates.py` and `table_review.py`: the language-model review
   of the Table II candidates (three runs per model) and its comparison with the DFT outcome
   (`tables/review.*`), rebuilt by `reproduce.py`.
-
-### Fixed
-- `experiments/dft`: k meshes of hexagonal cells are multiples of 3, so they contain K. Without
-  K the Fermi-energy shift of ph.x diverges at Gamma for Dirac semimetals (silicene showed a
-  spurious -3250 cm^-1 mode).
-- `experiments/dft`: `analyze` treats empty bands and phonon files (left by a step killed by
-  a full disk) as missing instead of failing.
-
-### Changed
-- README, CITATION.cff and the knowledge-base snapshot README cite the archived version 0.1.0
-  (doi:10.5281/zenodo.24693361).
-
-## 0.1.0 (2026-11-30)
-
-Archived on Zenodo: [10.5281/zenodo.24693361](https://doi.org/10.5281/zenodo.24693361).
-
-First release of the code-only repository. Development versions published in October and November 2026 (0.1.1 to 0.3.0), which also
-contained the manuscript, were withdrawn from GitHub; their code is identical to this release
-except for the version number and the `paper/` directory.
-
-The release assets include `LLMatter2D-kb-2026-10-29.zip`: the converted MC2D and
-JARVIS-DFT records and both indexed knowledge bases (CC BY 4.0, with sources, citations and
-SHA-256 checksums), so the benchmark can be repeated without downloading the databases.
 
 ### Data and retrieval
 - `Material2D` data model with method-aware band gaps, magnetism, stability,

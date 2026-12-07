@@ -13,12 +13,8 @@ authors:
     given-names: Sergio
     email: levy@fisica.ufc.br
     affiliation: Universidade Federal do Ceará
-version: 0.2.0
+version: 0.1.0
 date-released: 2026-12-07
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.24693361
-    description: Version 0.1.0, previous release (https://zenodo.org/records/24693361)
 license: MIT
 repository-code: "https://github.com/levsan13/LLMatter2D"
 keywords:

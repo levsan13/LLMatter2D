@@ -3,7 +3,6 @@
 [![tests](https://github.com/levsan13/LLMatter2D/actions/workflows/ci.yml/badge.svg)](https://github.com/levsan13/LLMatter2D/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24693361.svg)](https://zenodo.org/records/24693361)
 
 **Retrieval-augmented LLM for the analysis and discovery of two-dimensional materials.**
 
@@ -220,8 +219,7 @@ LLMatDesign and MatterChat. Related work and how LLMatter2D differs:
 
 ## Citing
 
-If you use LLMatter2D, please cite the archived software,
-[doi:10.5281/zenodo.24693361](https://doi.org/10.5281/zenodo.24693361) (version 0.1.0; see
+If you use LLMatter2D, please cite the archived software (version 0.1.0 on Zenodo; see
 [CITATION.cff](CITATION.cff)), together with the databases and papers behind the data you used.
 
 ## Contributing

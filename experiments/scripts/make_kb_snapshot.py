@@ -92,7 +92,8 @@ def build_readme(root: Path, files: list[Path]) -> tuple[str, str]:
               "The records are derived from data distributed under CC BY 4.0 (converted to another "
               "format and indexed with embeddings). This snapshot is distributed under CC BY 4.0 "
               "as well: credit the original databases as listed above and LLMatter2D "
-              "(doi:10.5281/zenodo.24693361).", "",
+              "(https://github.com/levsan13/LLMatter2D; the archived version and its DOI are in "
+              "CITATION.cff).", "",
               f"Records retrieved on: {built}.", "",
               "## SHA-256 checksums", "", "```"]
     for p in files:
