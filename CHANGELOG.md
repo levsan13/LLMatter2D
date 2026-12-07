@@ -3,7 +3,7 @@
 All notable changes to LLMatter2D are listed here. The project follows
 [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.2.0 (2026-12-07)
 
 ### Added
 - `experiments/`: the scripts that regenerate every figure, table and benchmark result of
