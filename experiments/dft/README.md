@@ -75,3 +75,33 @@ structure).
 
 The raw outputs stay in `experiments/dft/runs/` (not versioned); copy the relaxed structures
 and the `.out` files worth keeping before deleting it.
+
+## Runs of the manuscript (December 2026)
+
+The jobs were split between the Apolo cluster of the Physics Department of UFC (Slurm) and a
+workstation (Intel i7-8700, 6 cores, QE 7.6). Their summaries are
+`experiments/results/dft_summary_apolo.json` and `dft_summary_levy.json`; the merged table was
+made with Apolo listed first,
+
+```bash
+python experiments/dft/qe.py merge apolo=experiments/results/dft_summary_apolo.json \
+    levy=experiments/results/dft_summary_levy.json
+```
+
+and the `machine` field of each row in `dft_summary.json` says where it was computed. The
+elemental references agree between the two machines to within 1e-8 Ry.
+
+* k meshes: since commit 083de82 the meshes of hexagonal cells are multiples of 3, so they
+  contain K. Graphene (20x20), C on 3.12^2 (10x10) and stanene (11x11) had finished before
+  that change and were not repeated; their Fermi-energy shifts at Gamma stayed finite and
+  their phonons show no Gamma artifact. Silicene was first computed with 13x13 on the
+  workstation, where ph.x gave a spurious -3250 cm^-1 mode at Gamma; it was redone on Apolo
+  with 15x15 (no imaginary frequency, SOC gap 1.6 meV), and that row replaces the first one
+  in the merge.
+* Stanene: the SCF with Marzari-Vanderbilt smearing did not converge (the Fermi level of the
+  buckled semimetal jumped between solutions), so stanene was run with Gaussian smearing of
+  the same width (0.01 Ry), set by hand in its inputs. Its energy in the table is taken from
+  the Marzari-Vanderbilt alpha-Sn reference (438.3 meV/atom); with alpha-Sn also computed with
+  Gaussian smearing it is 438.9 meV/atom.
+* Phonon runs cut short by a shutdown (workstation) or by the disk quota (Apolo) were resumed
+  with `recover = .true.`.

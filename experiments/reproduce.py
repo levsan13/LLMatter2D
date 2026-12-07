@@ -88,6 +88,7 @@ def main() -> None:
     run(str(PAPER / "scripts" / "fig_archimedean.py"))
     run(str(PAPER / "scripts" / "table_archimedean.py"))
     run(str(PAPER / "scripts" / "table_candidates.py"))
+    run(str(PAPER / "scripts" / "table_review.py"))  # stored verdicts vs results/dft_summary.json
     if a.data:
         build_data()
     if a.llm:

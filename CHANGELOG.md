@@ -15,12 +15,18 @@ All notable changes to LLMatter2D are listed here. The project follows
   in-plane cell, bands with and without SOC, phonons, energy above the elemental reference
   (alpha-B12 from Materials Project mp-160 in `references/`), five benchmarks. `qe.py merge`
   joins the summaries of runs split between machines; interrupted phonon runs resume from
-  the q points already done.
+  the q points already done. The DFT results of the manuscript (`results/dft_summary*.json`,
+  `tables/dft.*`).
+- `experiments/scripts/review_candidates.py` and `table_review.py`: the language-model review
+  of the Table II candidates (three runs per model) and its comparison with the DFT outcome
+  (`tables/review.*`), rebuilt by `reproduce.py`.
 
 ### Fixed
 - `experiments/dft`: k meshes of hexagonal cells are multiples of 3, so they contain K. Without
   K the Fermi-energy shift of ph.x diverges at Gamma for Dirac semimetals (silicene showed a
   spurious -3250 cm^-1 mode).
+- `experiments/dft`: `analyze` treats empty bands and phonon files (left by a step killed by
+  a full disk) as missing instead of failing.
 
 ### Changed
 - README, CITATION.cff and the knowledge-base snapshot README cite the archived version 0.1.0

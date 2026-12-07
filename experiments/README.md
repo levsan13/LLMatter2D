@@ -22,7 +22,8 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 | Table II | Highest-ranked new Archimedean candidates (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
 | Table III | Retrieval on the 3799-record knowledge base (embedder x formula bonus x k) | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json` |
 | Table IV | Answer accuracy and citation quality, RAG vs closed-book, per pre-trained model | `reproduce.py --llm <spec>`, then `scripts/table_answers.py` | `tables/answers.{md,tex}`, `results/answers_*.jsonl`, `results/answers_summary.json` |
-| DFT table (pending) | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table II candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary.json` |
+| DFT table | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table II candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze` and `merge`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary*.json` |
+| Review table | Verdicts of the three models on the Table II candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
 | Sec. III D | Citing record ids vs record numbers (Llama-3.1-8B, 50 database questions) | `llmatter2d benchmark --citation-style id/number --limit 50` | `results/quick/*_idcite.*`, `results/quick/*_numcite.*` |
 
 ## Question sets
@@ -117,3 +118,6 @@ stored answers after a change: `llmatter2d regrade <results.jsonl> <questions.js
   questions (RAG and closed book), two retrieval-augmented runs on the database questions and
   one closed-book run on them. An interrupted pilot run of gpt-oss-20b (39 answers) is kept in
   `results/quick/seed_gpt-oss-20b_pilot.*` and is not part of the table.
+* DFT table (2026-12-03): complete for the twelve candidates and the five benchmarks; how the
+  runs were split between two machines is described in [dft/README.md](dft/README.md).
+* Review table (2026-12-03): three runs per model, compared with the final DFT table.
