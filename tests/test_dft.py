@@ -252,10 +252,13 @@ def test_latex_table_names_candidates_by_formula_and_separates_benchmarks():
     rows = [{"name": "C_truncated-hexagonal", "kind": "candidate", "tiling": "3.12^2", "rank": 7,
              "a_A": 5.1929, "buckling_A": 0.0, "tiling_kept": "yes (bond spread <8%)",
              "dE_ref_meV": 976.3, "min_freq_cm": -0.04, "gap_eV": 0.0},
-            {"name": "graphene", "kind": "benchmark", "tiling": "6^3", "rank": None}]
+            {"name": "graphene", "kind": "benchmark", "tiling": "6^3", "rank": None},
+            {"name": "hBN", "kind": "benchmark", "tiling": "6^3", "rank": None,
+             "dH_f_meV": -1274.2, "min_freq_cm": -3.4}]
     tex = QE["to_latex"](rows)
     assert "\nC & $3" + r"\!\cdot\!12^2$ & 5.193 & 0.00 & yes & 976 & 0 & 0.000 & - \\" in tex
     assert tex.index("graphene") > tex.index(r"\midrule", tex.index("C &"))
+    assert "& $-$1274 & $-$3 &" in tex  # typographic minus; the '-' placeholder stays
 
 
 def test_hexagonal_k_mesh_contains_k():

@@ -673,6 +673,11 @@ def to_markdown(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _minus(cell: str) -> str:
+    """A negative number gets a typographic minus sign in LaTeX (the '-' placeholder stays)."""
+    return "$-$" + cell[1:] if len(cell) > 1 and cell.startswith("-") else cell
+
+
 def to_latex(rows: list[dict]) -> str:
     lines = [r"\begin{tabular}{llrrlrrrr}", r"\toprule",
              r"Structure & Tiling & $a$ (\AA) & $\Delta z$ (\AA) & Tiling kept & "
@@ -687,9 +692,10 @@ def to_latex(rows: list[dict]) -> str:
         tiling = "$" + (r.get("tiling") or "-").replace(".", r"\!\cdot\!") + "$"
         kept = (r.get("tiling_kept") or "-").split(" ")[0]
         name = r["name"].split("_")[0] if r["kind"] == "candidate" else r["name"]
+        de_cell, freq = _minus(_cell(de, "{:.0f}")), _minus(_cell(r.get("min_freq_cm"), "{:.0f}"))
         lines.append(f"{name} & {tiling} & {_cell(r.get('a_A'), '{:.3f}')} "
-                     f"& {_cell(r.get('buckling_A'))} & {kept} & {_cell(de, '{:.0f}')}{_stopped(r, '$^*$')} "
-                     f"& {_cell(r.get('min_freq_cm'), '{:.0f}')} & {gap} & {soc} \\\\")
+                     f"& {_cell(r.get('buckling_A'))} & {kept} & {de_cell}{_stopped(r, '$^*$')} "
+                     f"& {freq} & {gap} & {soc} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 
