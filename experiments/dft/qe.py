@@ -648,17 +648,25 @@ def _cell(v, fmt="{:.2f}"):
     return text[1:] if text.startswith("-") and float(text) == 0 else text  # no "-0"
 
 
+def _soc_meV(r: dict) -> str:
+    """Spin-orbit gap in meV (the Xene gaps are a few meV: 0.002 eV would hide 1.6 meV)."""
+    if r.get("metal_soc"):
+        return "metal"
+    gap = r.get("gap_soc_eV")
+    return _cell(None if gap is None else 1000 * gap, "{:.1f}")
+
+
 def _stopped(r: dict, mark: str = "*") -> str:
     return mark if "stopped" in (r.get("relaxed_from") or "") else ""
 
 
 def to_markdown(rows: list[dict]) -> str:
     head = ("| Structure | Tiling | a (A) | Buckling (A) | Tiling kept | dE vs element (meV/atom) "
-            "| Lowest phonon (cm^-1) | Gap PBE (eV) | Gap PBE+SOC (eV) | Flat bands - E_F (eV) |")
+            "| Lowest phonon (cm^-1) | Gap PBE (eV) | Gap PBE+SOC (meV) | Flat bands - E_F (eV) |")
     lines = [head, "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         gap = "metal" if r.get("metal") else _cell(r.get("gap_eV"), "{:.3f}")
-        soc = "metal" if r.get("metal_soc") else _cell(r.get("gap_soc_eV"), "{:.3f}")
+        soc = _soc_meV(r)
         de = r.get("dE_ref_meV", r.get("dH_f_meV"))
         flat = ", ".join(f"{x:+.2f}" for x in r.get("flat_bands_eV", [])) or "-"
         lines.append(f"| {r['name']} | {r.get('tiling') or '-'} | {_cell(r.get('a_A'), '{:.3f}')} "
@@ -682,12 +690,12 @@ def to_latex(rows: list[dict]) -> str:
     lines = [r"\begin{tabular}{llrrlrrrr}", r"\toprule",
              r"Structure & Tiling & $a$ (\AA) & $\Delta z$ (\AA) & Tiling kept & "
              r"$\Delta E$ (meV/atom) & $\omega_\mathrm{min}$ (cm$^{-1}$) & "
-             r"$E_g$ (eV) & $E_g^\mathrm{SOC}$ (eV) \\", r"\midrule"]
+             r"$E_g$ (eV) & $E_g^\mathrm{SOC}$ (meV) \\", r"\midrule"]
     for i, r in enumerate(rows):
         if i and r["kind"] != rows[i - 1]["kind"]:
             lines.append(r"\midrule")
         gap = "metal" if r.get("metal") else _cell(r.get("gap_eV"), "{:.3f}")
-        soc = "metal" if r.get("metal_soc") else _cell(r.get("gap_soc_eV"), "{:.3f}")
+        soc = _soc_meV(r)
         de = r.get("dE_ref_meV", r.get("dH_f_meV"))
         tiling = "$" + (r.get("tiling") or "-").replace(".", r"\!\cdot\!") + "$"
         kept = (r.get("tiling_kept") or "-").split(" ")[0]

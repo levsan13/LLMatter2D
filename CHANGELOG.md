@@ -3,6 +3,12 @@
 All notable changes to LLMatter2D are listed here. The project follows
 [semantic versioning](https://semver.org).
 
+## Unreleased
+
+* DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
+  no result changed.
+* CITATION.cff and .zenodo.json carry the author's ORCID.
+
 ## 0.1.0 (2026-12-07)
 
 Archived on Zenodo: [10.5281/zenodo.24946515](https://doi.org/10.5281/zenodo.24946515).
