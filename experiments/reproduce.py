@@ -49,7 +49,7 @@ def build_data() -> None:
 
 
 QUESTION_SETS = ("seed_questions", "db_questions")
-ALL_SETS = (*QUESTION_SETS, "db_questions_conventional")
+ALL_SETS = (*QUESTION_SETS, "db_questions_conventional", "db_questions_shuffled")
 MODES = ("rag", "closed_book")
 
 

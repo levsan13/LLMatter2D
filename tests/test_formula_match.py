@@ -123,3 +123,14 @@ def test_usual_formula_is_shown_to_the_model_without_changing_the_ranking():
     assert b[1].text == a[1].text  # MoS2 is already in the usual order
     path = runpy.run_path(str(ROOT / "experiments" / "reproduce.py"))["answers_path"]
     assert path("db_questions", "m", 1, "composition", True).parent.name == "composition_usual"
+
+
+def test_shuffled_questions_keep_the_composition_and_are_reproducible():
+    gen = runpy.run_path(str(ROOT / "benchmarks" / "make_db_questions.py"))
+    old, new = ([json.loads(x) for x in (ROOT / "benchmarks" / name).read_text(
+        encoding="utf-8").splitlines()] for name in ("db_questions.jsonl",
+                                                     "db_questions_shuffled.jsonl"))
+    assert gen["with_shuffled_formulas"](old) == new
+    for a, b in zip(old, new, strict=True):
+        fa, fb = (q["question"].split("monolayer ")[1].split(" in ")[0] for q in (a, b))
+        assert parse_formula(fa) == parse_formula(fb) and {**a, "question": b["question"]} == b

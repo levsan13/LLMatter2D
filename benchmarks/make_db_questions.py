@@ -13,7 +13,8 @@ and square cells only. Sampling is deterministic (``--seed``).
         -o benchmarks/db_questions_conventional.jsonl
 
 rewrites the formulas of an existing set in the IUPAC order of the elements (MC2D lists
-BrLaO, a chemist asks for LaOBr) and leaves everything else as it is.
+BrLaO, a chemist asks for LaOBr) and leaves everything else as it is; ``--shuffled`` writes the
+elements in a random order instead (``--seed``), which no record or card follows on purpose.
 """
 
 from __future__ import annotations
@@ -84,11 +85,27 @@ def candidates(materials: list[Material2D]) -> dict[tuple[str, str], list[dict]]
     return pool
 
 
+def _rewrite(questions: list[dict], formula) -> list[dict]:
+    return [{**q, "question": re.sub(r"(?<=monolayer )[A-Za-z0-9]+(?= in )",
+                                     lambda m: formula(m.group()), q["question"])}
+            for q in questions]
+
+
 def with_conventional_formulas(questions: list[dict]) -> list[dict]:
     """The same questions with every formula in IUPAC order (``BrLaO`` -> ``LaOBr``)."""
-    return [{**q, "question": re.sub(r"(?<=monolayer )[A-Za-z0-9]+(?= in )",
-                                     lambda m: conventional_formula(m.group()), q["question"])}
-            for q in questions]
+    return _rewrite(questions, conventional_formula)
+
+
+def with_shuffled_formulas(questions: list[dict], seed: int = 2026) -> list[dict]:
+    """The same questions with the elements of every formula in a random order."""
+    rng = random.Random(seed)
+
+    def shuffled(formula: str) -> str:
+        parts = re.findall(r"[A-Z][a-z]?\d*", formula)
+        rng.shuffle(parts)
+        return "".join(parts)
+
+    return _rewrite(questions, shuffled)
 
 
 def make_questions(materials: list[Material2D], plan: dict = DEFAULT_PLAN,
@@ -113,14 +130,18 @@ def main() -> None:
     p.add_argument("materials", nargs="*", help="JSON-lines files from `llmatter2d ingest`")
     p.add_argument("--conventional", metavar="QUESTIONS",
                    help="rewrite the formulas of this question set instead of sampling a new one")
+    p.add_argument("--shuffled", metavar="QUESTIONS",
+                   help="as --conventional, with the elements in a random order")
     p.add_argument("-o", "--output", default="benchmarks/db_questions.jsonl")
     p.add_argument("--seed", type=int, default=2026)
     a = p.parse_args()
-    if bool(a.materials) == bool(a.conventional):
-        p.error("give either JSON-lines files or --conventional QUESTIONS")
-    if a.conventional:
-        lines = Path(a.conventional).read_text(encoding="utf-8").splitlines()
-        questions = with_conventional_formulas([json.loads(x) for x in lines if x.strip()])
+    if sum(map(bool, (a.materials, a.conventional, a.shuffled))) != 1:
+        p.error("give JSON-lines files, --conventional QUESTIONS or --shuffled QUESTIONS")
+    if source := a.conventional or a.shuffled:
+        lines = Path(source).read_text(encoding="utf-8").splitlines()
+        stored = [json.loads(x) for x in lines if x.strip()]
+        questions = (with_conventional_formulas(stored) if a.conventional
+                     else with_shuffled_formulas(stored, a.seed))
     else:
         materials = [m for path in a.materials for m in load_materials(path)]
         questions = make_questions(materials, seed=a.seed)

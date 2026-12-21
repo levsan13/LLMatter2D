@@ -34,7 +34,9 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
   so results stay comparable when the databases are updated; regenerate it only on purpose.
 * `benchmarks/db_questions_conventional.jsonl`: the same 300 questions with every formula in the
   IUPAC order of the elements (`make_db_questions.py --conventional`); 163 formulas change, such
-  as BrLaO to LaOBr. Used for retrieval only.
+  as BrLaO to LaOBr.
+* `benchmarks/db_questions_shuffled.jsonl`: the same questions with the elements in a random order
+  (`--shuffled`), so that the spelling follows neither the database nor the cards.
 
 ## Running the pre-trained models (LM Studio)
 
