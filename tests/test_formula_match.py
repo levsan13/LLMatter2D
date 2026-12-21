@@ -107,3 +107,19 @@ def test_cli_option_reaches_the_knowledge_base(capsys):
     for match in ("string", "composition"):
         cli.main(["benchmark", questions, "--kb", "", "--formula-match", match])
         assert ("composition match" in capsys.readouterr().out) == (match == "composition")
+
+
+def test_usual_formula_is_shown_to_the_model_without_changing_the_ranking():
+    from llmatter2d.schema import Material2D
+
+    mats = [Material2D(uid="x:1", formula="Br2Mg"), Material2D(uid="x:2", formula="MoS2")]
+    plain, shown = KnowledgeBase(formula_match="composition"), KnowledgeBase(
+        formula_match="composition", usual_formula=True)
+    plain.add(mats)
+    shown.add(mats)
+    a, b = (kb.search("band gap of MgBr2", 2) for kb in (plain, shown))
+    assert [(h.uid, h.score) for h in a] == [(h.uid, h.score) for h in b]
+    assert b[0].text.startswith("Material: Br2Mg (usual formula: MgBr2)\nID: x:1")
+    assert b[1].text == a[1].text  # MoS2 is already in the usual order
+    path = runpy.run_path(str(ROOT / "experiments" / "reproduce.py"))["answers_path"]
+    assert path("db_questions", "m", 1, "composition", True).parent.name == "composition_usual"

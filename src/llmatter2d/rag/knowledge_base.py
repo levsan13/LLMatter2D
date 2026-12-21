@@ -16,7 +16,14 @@ from pathlib import Path
 
 import numpy as np
 
-from ..schema import Material2D, Structure2D, composition_key, load_materials, save_materials
+from ..schema import (
+    Material2D,
+    Structure2D,
+    composition_key,
+    conventional_formula,
+    load_materials,
+    save_materials,
+)
 from .documents import material_metadata, material_to_card
 from .embeddings import Embedder, get_embedder
 
@@ -73,15 +80,18 @@ class Hit:
 class KnowledgeBase:
     """``formula_match`` says when a formula in the query names a record: ``"string"``, if it is
     written as in the record (the setting of the published answers), or ``"composition"``, in
-    any order of the elements (databases list I2Sr or BrLaO, people write SrI2 or LaOBr)."""
+    any order of the elements (databases list I2Sr or BrLaO, people write SrI2 or LaOBr).
+    ``usual_formula`` adds the formula in the usual order to the cards that a language model
+    reads, because small models do not take Br2Mg for MgBr2; the ranking does not change."""
 
     def __init__(self, embedder: Embedder | None = None, formula_boost: float = FORMULA_BOOST,
-                 formula_match: str = "string"):
+                 formula_match: str = "string", usual_formula: bool = False):
         if formula_match not in ("string", "composition"):
             raise ValueError("formula_match must be 'string' or 'composition'")
         self.embedder = embedder or get_embedder("hashing")
         self.formula_boost = formula_boost  # 0 disables the formula/name match bonus
         self.formula_match = formula_match
+        self.usual_formula = usual_formula
         self.materials: dict[str, Material2D] = {}
         self._uids: list[str] = []
         self._texts: list[str] = []
@@ -133,6 +143,14 @@ class KnowledgeBase:
                 scores[i] += self.formula_boost
         return scores
 
+    def _card(self, i: int) -> str:
+        formula = self._meta[i]["formula"]
+        usual = conventional_formula(formula) if self.usual_formula else formula
+        if usual == formula:
+            return self._texts[i]
+        first, rest = self._texts[i].split("\n", 1)
+        return f"{first} (usual formula: {usual})\n{rest}"
+
     def search(self, query: str, k: int = 8, filters: Filters | None = None) -> list[Hit]:
         self._ensure_built()
         if not self._uids:
@@ -142,7 +160,7 @@ class KnowledgeBase:
             return []
         scores = np.where(mask, self.scores(query), -np.inf)
         order = np.argsort(-scores)[:k]
-        return [Hit(self.materials[self._uids[i]], float(scores[i]), self._texts[i])
+        return [Hit(self.materials[self._uids[i]], float(scores[i]), self._card(i))
                 for i in order if np.isfinite(scores[i])]
 
     def structural_neighbors(self, structure: Structure2D, k: int = 5) -> list[tuple[str, float]]:

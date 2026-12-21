@@ -20,6 +20,7 @@ def _kb(args):
                   file=sys.stderr)
         kb = KnowledgeBase.from_seed(get_embedder(getattr(args, "embedder", None) or "hashing"))
     kb.formula_match = args.formula_match
+    kb.usual_formula = args.usual_formula
     return kb
 
 
@@ -205,6 +206,7 @@ def cmd_benchmark(args) -> None:
                  "Answers so far are saved; fix the connection and rerun with --resume.")
     title = (f"{Path(args.questions).name} | {kb.embedder.spec} | boost={kb.formula_boost} "
              + ("| composition match " if kb.formula_match == "composition" else "")
+             + ("| usual formula in the cards " if kb.usual_formula else "")
              + f"| k={args.k}" + (f" | {llm.name}" if llm else ""))
     report = format_summary(summarize(rows), title)
     print(report)
@@ -248,6 +250,9 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--formula-match", choices=["string", "composition"], default="string",
                         help="a formula in the question names a record if written as in the "
                              "database, or if the composition is the same (LaOBr finds BrLaO)")
+        sp.add_argument("--usual-formula", action="store_true",
+                        help="show the model the formula of each record also in the usual order "
+                             "(Br2Mg: MgBr2)")
 
     s = sub.add_parser("ingest", help="fetch materials from a source into JSON lines")
     s.add_argument("source", choices=["seed", "mc2d", "c2db", "2dmatpedia", "jarvis"])

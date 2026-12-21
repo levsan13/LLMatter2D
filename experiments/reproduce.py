@@ -53,26 +53,31 @@ ALL_SETS = (*QUESTION_SETS, "db_questions_conventional")
 MODES = ("rag", "closed_book")
 
 
-def answers_path(qset: str, tag: str, run_index: int = 1, match: str = "string") -> Path:
+def answers_path(qset: str, tag: str, run_index: int = 1, match: str = "string",
+                 usual_formula: bool = False) -> Path:
     """Run 1 is answers_<set>_<tag>.jsonl; repeated runs add a _run<N> suffix. The answers
     of the article are in results/; those with the composition match go to results/composition/
-    and those to the usual formulas with the string match to results/string/."""
+    and those to the usual formulas with the string match to results/string/. The suffix _usual
+    marks answers from cards that also show the formula in the usual order."""
     suffix = "" if run_index == 1 else f"_run{run_index}"
-    of_article = match == "string" and qset in QUESTION_SETS
-    folder = PAPER / "results" / ("" if of_article else match)
+    of_article = match == "string" and qset in QUESTION_SETS and not usual_formula
+    variant = match + ("_usual" if usual_formula else "")
+    folder = PAPER / "results" / ("" if of_article else variant)
     return folder / f"answers_{qset}_{tag}{suffix}.jsonl"
 
 
 def run_answers(llm: str, kb: Path, k: str, limit: str | None, tag: str | None,
                 sets=QUESTION_SETS, modes=MODES, run_index: int = 1,
-                match: str = "string") -> None:
+                match: str = "string", usual_formula: bool = False) -> None:
     tag = tag or re.sub(r"[^A-Za-z0-9_.-]+", "_", llm.split(":", 1)[-1].split("/")[-1])
     for name in sets:
-        out = answers_path(name, tag, run_index, match)
+        out = answers_path(name, tag, run_index, match, usual_formula)
         out.parent.mkdir(parents=True, exist_ok=True)
         args = ["-m", "llmatter2d.cli", "benchmark", str(ROOT / "benchmarks" / f"{name}.jsonl"),
                 "--kb", str(kb), "-k", k, "--llm", llm, "--mode", *modes,
                 "--formula-match", match, "--resume", "-o", str(out)]
+        if usual_formula:
+            args.append("--usual-formula")
         if limit:
             args += ["--limit", limit]
         run(*args)
@@ -94,6 +99,8 @@ def main() -> None:
     p.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     p.add_argument("--formula-match", choices=("string", "composition"), default="string",
                    help="how a formula in the question names a record")
+    p.add_argument("--usual-formula", action="store_true",
+                   help="show each formula to the model also in the usual order")
     p.add_argument("--answers-only", action="store_true", help="skip the figures and tables")
     a = p.parse_args()
 
@@ -101,7 +108,7 @@ def main() -> None:
         if not a.llm:
             p.error("--answers-only needs --llm")
         run_answers(a.llm, Path(a.kb), a.k, a.limit, a.tag, a.sets, a.modes, a.run,
-                    a.formula_match)
+                    a.formula_match, a.usual_formula)
         return
     run(str(PAPER / "scripts" / "fig_archimedean.py"))
     run(str(PAPER / "scripts" / "table_archimedean.py"))
@@ -111,7 +118,7 @@ def main() -> None:
         build_data()
     if a.llm:
         run_answers(a.llm, Path(a.kb), a.k, a.limit, a.tag, a.sets, a.modes, a.run,
-                    a.formula_match)
+                    a.formula_match, a.usual_formula)
 
 
 if __name__ == "__main__":
