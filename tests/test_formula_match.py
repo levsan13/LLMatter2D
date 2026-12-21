@@ -134,3 +134,24 @@ def test_shuffled_questions_keep_the_composition_and_are_reproducible():
     for a, b in zip(old, new, strict=True):
         fa, fb = (q["question"].split("monolayer ")[1].split(" in ")[0] for q in (a, b))
         assert parse_formula(fa) == parse_formula(fb) and {**a, "question": b["question"]} == b
+
+
+def test_linked_cards_repeat_the_spelling_of_the_question_for_every_record_of_the_compound():
+    from llmatter2d.schema import Material2D
+
+    mats = [Material2D(uid="x:1", formula="P2S6Sn"), Material2D(uid="x:2", formula="SnP2S6"),
+            Material2D(uid="x:3", formula="SnS6P2"), Material2D(uid="x:4", formula="SnS2")]
+    plain, linked = KnowledgeBase(formula_match="composition"), KnowledgeBase(
+        formula_match="composition", link_formula=True)
+    plain.add(mats)
+    linked.add(mats)
+    query = "What is the TBmBJ band gap of monolayer SnS6P2 in JARVIS-DFT?"
+    a, b = (kb.search(query, 4) for kb in (plain, linked))
+    assert [(h.uid, h.score) for h in a] == [(h.uid, h.score) for h in b]
+    first = {h.uid: h.text.splitlines()[0] for h in b}
+    assert first["x:1"] == "Material: P2S6Sn (same composition as SnS6P2)"
+    assert first["x:2"] == "Material: SnP2S6 (same composition as SnS6P2)"
+    assert first["x:3"] == "Material: SnS6P2" and first["x:4"] == "Material: SnS2"
+    assert {h.uid: h.text.split("\n", 1)[1] for h in a} == {h.uid: h.text.split("\n", 1)[1] for h in b}
+    path = runpy.run_path(str(ROOT / "experiments" / "reproduce.py"))["answers_path"]
+    assert path("db_questions", "m", 1, "composition", False, True).parent.name == "composition_linked"

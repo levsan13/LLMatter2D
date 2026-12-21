@@ -28,6 +28,7 @@ from .documents import material_metadata, material_to_card
 from .embeddings import Embedder, get_embedder
 
 FORMULA_BOOST = 0.25
+_FORMULA = re.compile(r"\b[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)*\b")
 
 
 @dataclass
@@ -82,16 +83,20 @@ class KnowledgeBase:
     written as in the record (the setting of the published answers), or ``"composition"``, in
     any order of the elements (databases list I2Sr or BrLaO, people write SrI2 or LaOBr).
     ``usual_formula`` adds the formula in the usual order to the cards that a language model
-    reads, because small models do not take Br2Mg for MgBr2; the ranking does not change."""
+    reads, because small models do not take Br2Mg for MgBr2; ``link_formula`` instead marks the
+    records that have the composition of a formula in the query, spelled as in the query, so that
+    the order of the elements does not matter. Neither changes the ranking."""
 
     def __init__(self, embedder: Embedder | None = None, formula_boost: float = FORMULA_BOOST,
-                 formula_match: str = "string", usual_formula: bool = False):
+                 formula_match: str = "string", usual_formula: bool = False,
+                 link_formula: bool = False):
         if formula_match not in ("string", "composition"):
             raise ValueError("formula_match must be 'string' or 'composition'")
         self.embedder = embedder or get_embedder("hashing")
         self.formula_boost = formula_boost  # 0 disables the formula/name match bonus
         self.formula_match = formula_match
         self.usual_formula = usual_formula
+        self.link_formula = link_formula
         self.materials: dict[str, Material2D] = {}
         self._uids: list[str] = []
         self._texts: list[str] = []
@@ -133,8 +138,7 @@ class KnowledgeBase:
         if not self.formula_boost:
             return scores
         key = composition_key if self.formula_match == "composition" else str
-        formulas = {key(t) for t in re.findall(
-            r"\b[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)*\b", query)} - {None}
+        formulas = {key(t) for t in _FORMULA.findall(query)} - {None}
         names = {w.lower() for w in re.findall(r"[A-Za-z\-]{4,}", query)}
         for i, meta in enumerate(self._meta):
             mat = self.materials[self._uids[i]]
@@ -143,13 +147,16 @@ class KnowledgeBase:
                 scores[i] += self.formula_boost
         return scores
 
-    def _card(self, i: int) -> str:
-        formula = self._meta[i]["formula"]
-        usual = conventional_formula(formula) if self.usual_formula else formula
-        if usual == formula:
-            return self._texts[i]
+    def _card(self, i: int, asked: dict) -> str:
+        """Card of record i; ``asked`` maps the compositions named in the query to their spelling."""
+        formula, note = self._meta[i]["formula"], ""
+        if self.link_formula:
+            spelling = asked.get(composition_key(formula), formula)
+            note = f" (same composition as {spelling})" if spelling != formula else ""
+        elif self.usual_formula and conventional_formula(formula) != formula:
+            note = f" (usual formula: {conventional_formula(formula)})"
         first, rest = self._texts[i].split("\n", 1)
-        return f"{first} (usual formula: {usual})\n{rest}"
+        return f"{first}{note}\n{rest}"
 
     def search(self, query: str, k: int = 8, filters: Filters | None = None) -> list[Hit]:
         self._ensure_built()
@@ -160,7 +167,8 @@ class KnowledgeBase:
             return []
         scores = np.where(mask, self.scores(query), -np.inf)
         order = np.argsort(-scores)[:k]
-        return [Hit(self.materials[self._uids[i]], float(scores[i]), self._card(i))
+        asked = {key: t for t in _FORMULA.findall(query) if (key := composition_key(t))}
+        return [Hit(self.materials[self._uids[i]], float(scores[i]), self._card(i, asked))
                 for i in order if np.isfinite(scores[i])]
 
     def structural_neighbors(self, structure: Structure2D, k: int = 5) -> list[tuple[str, float]]:
