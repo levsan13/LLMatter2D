@@ -49,26 +49,33 @@ def build_data() -> None:
 
 
 QUESTION_SETS = ("seed_questions", "db_questions")
+ALL_SETS = (*QUESTION_SETS, "db_questions_conventional")
 MODES = ("rag", "closed_book")
 
 
-def answers_path(qset: str, tag: str, run_index: int = 1) -> Path:
-    """Run 1 is answers_<set>_<tag>.jsonl; repeated runs add a _run<N> suffix."""
+def answers_path(qset: str, tag: str, run_index: int = 1, match: str = "string") -> Path:
+    """Run 1 is answers_<set>_<tag>.jsonl; repeated runs add a _run<N> suffix. Answers obtained
+    with the composition match go to results/composition/, apart from those of the article."""
     suffix = "" if run_index == 1 else f"_run{run_index}"
-    return PAPER / "results" / f"answers_{qset}_{tag}{suffix}.jsonl"
+    folder = PAPER / "results" / ("" if match == "string" else match)
+    return folder / f"answers_{qset}_{tag}{suffix}.jsonl"
 
 
 def run_answers(llm: str, kb: Path, k: str, limit: str | None, tag: str | None,
-                sets=QUESTION_SETS, modes=MODES, run_index: int = 1) -> None:
+                sets=QUESTION_SETS, modes=MODES, run_index: int = 1,
+                match: str = "string") -> None:
     tag = tag or re.sub(r"[^A-Za-z0-9_.-]+", "_", llm.split(":", 1)[-1].split("/")[-1])
     for name in sets:
+        out = answers_path(name, tag, run_index, match)
+        out.parent.mkdir(parents=True, exist_ok=True)
         args = ["-m", "llmatter2d.cli", "benchmark", str(ROOT / "benchmarks" / f"{name}.jsonl"),
                 "--kb", str(kb), "-k", k, "--llm", llm, "--mode", *modes,
-                "--resume", "-o", str(answers_path(name, tag, run_index))]
+                "--formula-match", match, "--resume", "-o", str(out)]
         if limit:
             args += ["--limit", limit]
         run(*args)
-    run(str(PAPER / "scripts" / "table_answers.py"))
+    if match == "string":
+        run(str(PAPER / "scripts" / "table_answers.py"))
 
 
 def main() -> None:
@@ -81,10 +88,19 @@ def main() -> None:
     p.add_argument("--tag", help="short model name used in result file names")
     p.add_argument("--run", type=int, default=1,
                    help="repetition index; runs >= 2 are written to *_run<N>.jsonl")
-    p.add_argument("--sets", nargs="+", choices=QUESTION_SETS, default=list(QUESTION_SETS))
+    p.add_argument("--sets", nargs="+", choices=ALL_SETS, default=list(QUESTION_SETS))
     p.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
+    p.add_argument("--formula-match", choices=("string", "composition"), default="string",
+                   help="how a formula in the question names a record")
+    p.add_argument("--answers-only", action="store_true", help="skip the figures and tables")
     a = p.parse_args()
 
+    if a.answers_only:
+        if not a.llm:
+            p.error("--answers-only needs --llm")
+        run_answers(a.llm, Path(a.kb), a.k, a.limit, a.tag, a.sets, a.modes, a.run,
+                    a.formula_match)
+        return
     run(str(PAPER / "scripts" / "fig_archimedean.py"))
     run(str(PAPER / "scripts" / "table_archimedean.py"))
     run(str(PAPER / "scripts" / "table_candidates.py"))
@@ -92,7 +108,8 @@ def main() -> None:
     if a.data:
         build_data()
     if a.llm:
-        run_answers(a.llm, Path(a.kb), a.k, a.limit, a.tag, a.sets, a.modes, a.run)
+        run_answers(a.llm, Path(a.kb), a.k, a.limit, a.tag, a.sets, a.modes, a.run,
+                    a.formula_match)
 
 
 if __name__ == "__main__":

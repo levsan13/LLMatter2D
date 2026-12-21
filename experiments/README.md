@@ -75,6 +75,19 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
    `tables/answers.md` reports the mean over complete runs with the range in parentheses
    where the runs differ, and lists how many complete runs enter each cell.
 
+5. Composition match: the answers of the article use the string match, which misses formulas
+   written in another order than in the database. To measure the answers with the composition
+   match, with the original questions and with the usual formulas:
+
+   ```bash
+   python experiments/reproduce.py --answers-only --llm lmstudio:google/gemma-3-12b \
+       --tag gemma-3-12b --formula-match composition --modes rag \
+       --sets seed_questions db_questions db_questions_conventional
+   ```
+
+   These answers go to `results/composition/` and do not enter `tables/answers.md`. A GPU with
+   24 GB of VRAM holds each of the three models (4-bit weights and a context of 8k tokens).
+
 Hardware used for the manuscript: the models were served by LM Studio on one NVIDIA RTX PRO
 6000 Blackwell GPU (96 GB of VRAM); the knowledge base, retrieval and grading ran on the CPU
 of a desktop computer that queried LM Studio over the local network

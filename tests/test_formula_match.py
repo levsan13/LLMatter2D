@@ -90,3 +90,19 @@ def test_ranks_agree_with_the_search_of_the_library():
     assert row["ranks"] == sorted(hits.index(u) + 1 for u in item.relevant)
     item.filters = {"elements_all": ["Mo", "Se"]}
     assert TABLE["rank_questions"]([item], kb, kb.scores)[0]["top"] == "seed:MoSe2-1H"
+
+
+def test_composition_answers_are_kept_apart_from_those_of_the_article():
+    path = runpy.run_path(str(ROOT / "experiments" / "reproduce.py"))["answers_path"]
+    assert path("db_questions", "m").parent.name == "results"
+    assert path("db_questions", "m", 2, "composition").parts[-2:] == (
+        "composition", "answers_db_questions_m_run2.jsonl")
+
+
+def test_cli_option_reaches_the_knowledge_base(capsys):
+    from llmatter2d import cli
+
+    questions = str(ROOT / "benchmarks" / "seed_questions.jsonl")
+    for match in ("string", "composition"):
+        cli.main(["benchmark", questions, "--kb", "", "--formula-match", match])
+        assert ("composition match" in capsys.readouterr().out) == (match == "composition")

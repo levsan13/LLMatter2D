@@ -13,11 +13,14 @@ def _kb(args):
     from .rag import KnowledgeBase, get_embedder
 
     if args.kb and Path(args.kb, "config.json").exists():
-        return KnowledgeBase.load(args.kb)
-    if args.kb:
-        print(f"[knowledge base {args.kb!r} not found; using the built-in seed set]",
-              file=sys.stderr)
-    return KnowledgeBase.from_seed(get_embedder(getattr(args, "embedder", None) or "hashing"))
+        kb = KnowledgeBase.load(args.kb)
+    else:
+        if args.kb:
+            print(f"[knowledge base {args.kb!r} not found; using the built-in seed set]",
+                  file=sys.stderr)
+        kb = KnowledgeBase.from_seed(get_embedder(getattr(args, "embedder", None) or "hashing"))
+    kb.formula_match = args.formula_match
+    return kb
 
 
 def _pipeline(args):
@@ -201,7 +204,8 @@ def cmd_benchmark(args) -> None:
         sys.exit("error: the LLM server stopped answering (3 consecutive failures). "
                  "Answers so far are saved; fix the connection and rerun with --resume.")
     title = (f"{Path(args.questions).name} | {kb.embedder.spec} | boost={kb.formula_boost} "
-             f"| k={args.k}" + (f" | {llm.name}" if llm else ""))
+             + ("| composition match " if kb.formula_match == "composition" else "")
+             + f"| k={args.k}" + (f" | {llm.name}" if llm else ""))
     report = format_summary(summarize(rows), title)
     print(report)
     if out:
@@ -241,6 +245,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="lmstudio (default) | lmstudio:<model> | ollama:<model> | "
                              "claude[:<model>] | offline; default can be set with LLMATTER2D_LLM")
         sp.add_argument("-k", type=int, default=8, help="records to retrieve")
+        sp.add_argument("--formula-match", choices=["string", "composition"], default="string",
+                        help="a formula in the question names a record if written as in the "
+                             "database, or if the composition is the same (LaOBr finds BrLaO)")
 
     s = sub.add_parser("ingest", help="fetch materials from a source into JSON lines")
     s.add_argument("source", choices=["seed", "mc2d", "c2db", "2dmatpedia", "jarvis"])
