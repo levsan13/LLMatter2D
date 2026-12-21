@@ -2,8 +2,8 @@
 
 Retrieval is hybrid on purpose. Numerical questions ("semiconductors with a gap
 between 1 and 2 eV") are answered by metadata filters, never by embedding
-similarity; the embedding ranks what survives the filters, and exact formula
-matches get a boost.
+similarity; the embedding ranks what survives the filters, and records of the
+material named in the query (by formula or name) get a boost.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..schema import Material2D, Structure2D, load_materials, save_materials
+from ..schema import Material2D, Structure2D, composition_key, load_materials, save_materials
 from .documents import material_metadata, material_to_card
 from .embeddings import Embedder, get_embedder
 
@@ -71,9 +71,17 @@ class Hit:
 
 
 class KnowledgeBase:
-    def __init__(self, embedder: Embedder | None = None, formula_boost: float = FORMULA_BOOST):
+    """``formula_match`` says when a formula in the query names a record: ``"string"``, if it is
+    written as in the record (the setting of the published answers), or ``"composition"``, in
+    any order of the elements (databases list I2Sr or BrLaO, people write SrI2 or LaOBr)."""
+
+    def __init__(self, embedder: Embedder | None = None, formula_boost: float = FORMULA_BOOST,
+                 formula_match: str = "string"):
+        if formula_match not in ("string", "composition"):
+            raise ValueError("formula_match must be 'string' or 'composition'")
         self.embedder = embedder or get_embedder("hashing")
-        self.formula_boost = formula_boost  # 0 disables the exact formula/name match bonus
+        self.formula_boost = formula_boost  # 0 disables the formula/name match bonus
+        self.formula_match = formula_match
         self.materials: dict[str, Material2D] = {}
         self._uids: list[str] = []
         self._texts: list[str] = []
@@ -108,6 +116,23 @@ class KnowledgeBase:
     def get(self, uid: str) -> Material2D:
         return self.materials[uid]
 
+    def scores(self, query: str) -> np.ndarray:
+        """Similarity of every record to the query plus the bonus of the material it names."""
+        self._ensure_built()
+        scores = self._vectors @ self.embedder.embed([query])[0]
+        if not self.formula_boost:
+            return scores
+        key = composition_key if self.formula_match == "composition" else str
+        formulas = {key(t) for t in re.findall(
+            r"\b[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)*\b", query)} - {None}
+        names = {w.lower() for w in re.findall(r"[A-Za-z\-]{4,}", query)}
+        for i, meta in enumerate(self._meta):
+            mat = self.materials[self._uids[i]]
+            if key(meta["formula"]) in formulas or (
+                    mat.name and mat.name.split(" (")[0].lower() in names):
+                scores[i] += self.formula_boost
+        return scores
+
     def search(self, query: str, k: int = 8, filters: Filters | None = None) -> list[Hit]:
         self._ensure_built()
         if not self._uids:
@@ -115,15 +140,7 @@ class KnowledgeBase:
         mask = np.array([filters.matches(m) if filters else True for m in self._meta])
         if not mask.any():
             return []
-        q = self.embedder.embed([query])[0]
-        scores = self._vectors @ q
-        formulas = set(re.findall(r"\b[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)*\b", query))
-        names = {w.lower() for w in re.findall(r"[A-Za-z\-]{4,}", query)}
-        for i, meta in enumerate(self._meta if self.formula_boost else []):
-            mat = self.materials[self._uids[i]]
-            if meta["formula"] in formulas or (mat.name and mat.name.split(" (")[0].lower() in names):
-                scores[i] += self.formula_boost
-        scores = np.where(mask, scores, -np.inf)
+        scores = np.where(mask, self.scores(query), -np.inf)
         order = np.argsort(-scores)[:k]
         return [Hit(self.materials[self._uids[i]], float(scores[i]), self._texts[i])
                 for i in order if np.isfinite(scores[i])]

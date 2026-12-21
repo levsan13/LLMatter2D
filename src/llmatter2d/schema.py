@@ -13,13 +13,18 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections import Counter
 from collections.abc import Iterable, Iterator
-from functools import reduce
+from functools import cache, reduce
 from pathlib import Path
 
 import numpy as np
 from pydantic import BaseModel, Field, model_validator
+
+from .elements import FORMULA_ORDER
+
+_ELEMENTS = frozenset(FORMULA_ORDER)
 
 
 class Provenance(BaseModel):
@@ -289,12 +294,28 @@ def reduced_formula(species: Iterable[str]) -> str:
 
 def parse_formula(formula: str) -> dict[str, int]:
     """Parse a simple formula such as ``MoS2`` or ``Fe3GeTe2`` (no parentheses)."""
-    import re
-
     out: dict[str, int] = {}
     for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", formula):
         out[el] = out.get(el, 0) + (int(n) if n else 1)
     return out
+
+
+@cache
+def composition_key(formula: str) -> frozenset[tuple[str, int]] | None:
+    """Reduced composition of a formula, whatever the order of its elements: ``SrI2``, ``I2Sr``
+    and ``Sr2I4`` share one key. None if the text is not a formula (``PBE``, ``DFT``)."""
+    counts = parse_formula(formula)
+    if not re.fullmatch(r"(?:[A-Z][a-z]?\d*)+", formula) or not set(counts) <= _ELEMENTS:
+        return None
+    g = reduce(math.gcd, counts.values())
+    return frozenset((el, n // g) for el, n in counts.items()) if g else None
+
+
+def conventional_formula(formula: str) -> str:
+    """The formula with its elements in IUPAC order: ``I2Sr`` -> ``SrI2``, ``BrLaO`` -> ``LaOBr``."""
+    counts = parse_formula(formula)
+    return "".join(f"{el}{counts[el] if counts[el] > 1 else ''}"
+                   for el in sorted(counts, key=FORMULA_ORDER.index))
 
 
 def save_materials(path: str | Path, materials: Iterable[Material2D]) -> int:

@@ -20,7 +20,7 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 | Fig. 3 | Nearest-neighbour tight-binding bands of the 11 tilings (flat bands highlighted) | `scripts/fig_archimedean.py` | `figures/archimedean_bands.{pdf,png}` |
 | Table I | Sites per cell, coordination, site density, bipartiteness, flat bands, band touchings | `scripts/table_archimedean.py` | `tables/archimedean.{md,tex}` |
 | Table II | Highest-ranked new Archimedean candidates (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
-| Table III | Retrieval on the 3799-record knowledge base (embedder x formula bonus x k) | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json` |
+| Retrieval table | Retrieval on the 3799-record knowledge base: embedders x bonus for the material named in the question, against BM25 and rank fusion | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json`, `results/retrieval_ranks.jsonl` (every question) |
 | Table IV | Answer accuracy and citation quality, RAG vs closed-book, per pre-trained model | `reproduce.py --llm <spec>`, then `scripts/table_answers.py` | `tables/answers.{md,tex}`, `results/answers_*.jsonl`, `results/answers_summary.json` |
 | DFT table | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table II candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze` and `merge`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary*.json` |
 | Review table | Verdicts of the three models on the Table II candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
@@ -32,6 +32,9 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 * `benchmarks/db_questions.jsonl`: 300 questions generated from MC2D and JARVIS-DFT records
   by `benchmarks/make_db_questions.py` (seed 2026). The file is committed and kept fixed,
   so results stay comparable when the databases are updated; regenerate it only on purpose.
+* `benchmarks/db_questions_conventional.jsonl`: the same 300 questions with every formula in the
+  IUPAC order of the elements (`make_db_questions.py --conventional`); 163 formulas change, such
+  as BrLaO to LaOBr. Used for retrieval only.
 
 ## Running the pre-trained models (LM Studio)
 

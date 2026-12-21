@@ -5,6 +5,13 @@ All notable changes to LLMatter2D are listed here. The project follows
 
 ## Unreleased
 
+* Retrieval can match the formula in a question by composition, `KnowledgeBase(formula_match=
+  "composition")`: MC2D lists BrLaO, people write LaOBr. The default stays the string match that
+  produced the published answers; the 2025 stored record lists are unchanged.
+* Retrieval table: BM25 and the reciprocal rank fusion of BM25 and BGE-small as baselines, a copy
+  of the 300 database questions with formulas in IUPAC order
+  (`benchmarks/db_questions_conventional.jsonl`), exact McNemar tests, and the rank of the relevant
+  records for every question (`experiments/results/retrieval_ranks.jsonl`).
 * DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
   no result changed.
 * CITATION.cff and .zenodo.json carry the author's ORCID.

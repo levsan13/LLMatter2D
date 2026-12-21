@@ -1,4 +1,4 @@
-"""Small element tables used for quick geometric estimates.
+"""Small element tables: covalent radii, usual coordinations and the order of formulas.
 
 Covalent radii (angstrom) from B. Cordero et al., Dalton Trans. 2832 (2008).
 For carbon the sp2 value is used; for 3d metals the low-spin value. These are
@@ -17,6 +17,17 @@ COVALENT_RADII: dict[str, float] = {
     "Ta": 1.70, "W": 1.62, "Pt": 1.36, "Au": 1.36, "Tl": 1.45, "Pb": 1.46,
     "Bi": 1.48,
 }
+
+# Order of the elements in a formula, from electropositive to electronegative: the element
+# sequence of the IUPAC recommendations (Nomenclature of Inorganic Chemistry 2005, table VI),
+# group 18, then groups 1 to 15, hydrogen, group 16 and group 17.
+FORMULA_ORDER: tuple[str, ...] = tuple("""
+    Rn Xe Kr Ar Ne He  Fr Cs Rb K Na Li  Ra Ba Sr Ca Mg Be
+    Lr No Md Fm Es Cf Bk Cm Am Pu Np U Pa Th Ac  Lu Yb Tm Er Ho Dy Tb Gd Eu Sm Pm Nd Pr Ce La
+    Y Sc  Rf Hf Zr Ti  Db Ta Nb V  Sg W Mo Cr  Bh Re Tc Mn  Hs Os Ru Fe  Mt Ir Rh Co
+    Ds Pt Pd Ni  Rg Au Ag Cu  Cn Hg Cd Zn  Tl In Ga Al B  Pb Sn Ge Si C  Bi Sb As P N
+    H  Po Te Se S O  At I Br Cl F
+""".split())
 
 # Coordination numbers that are chemically common for each element in covalent
 # 2D networks. Used only as a soft plausibility prior when ranking candidates.

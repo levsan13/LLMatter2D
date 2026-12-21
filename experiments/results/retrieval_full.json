@@ -1,218 +1,517 @@
-[
- {
-  "embedder": "hashing",
-  "boost": 0.25,
-  "benchmark": "database (300)",
-  "k": 1,
-  "recall": 1.0,
-  "mrr": 1.0,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.25,
-  "benchmark": "database (300)",
-  "k": 3,
-  "recall": 1.0,
-  "mrr": 1.0,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.25,
-  "benchmark": "database (300)",
-  "k": 8,
-  "recall": 1.0,
-  "mrr": 1.0,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.25,
-  "benchmark": "curated (25)",
-  "k": 1,
-  "recall": 0.973,
-  "mrr": 1.0,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.25,
-  "benchmark": "curated (25)",
-  "k": 3,
-  "recall": 1.0,
-  "mrr": 1.0,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.25,
-  "benchmark": "curated (25)",
-  "k": 8,
-  "recall": 1.0,
-  "mrr": 1.0,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.0,
-  "benchmark": "database (300)",
-  "k": 1,
-  "recall": 0.253,
-  "mrr": 0.253,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.0,
-  "benchmark": "database (300)",
-  "k": 3,
-  "recall": 0.383,
-  "mrr": 0.313,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.0,
-  "benchmark": "database (300)",
-  "k": 8,
-  "recall": 0.533,
-  "mrr": 0.339,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.0,
-  "benchmark": "curated (25)",
-  "k": 1,
-  "recall": 0.773,
-  "mrr": 0.8,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.0,
-  "benchmark": "curated (25)",
-  "k": 3,
-  "recall": 1.0,
-  "mrr": 0.887,
-  "n_records": 3799
- },
- {
-  "embedder": "hashing",
-  "boost": 0.0,
-  "benchmark": "curated (25)",
-  "k": 8,
-  "recall": 1.0,
-  "mrr": 0.887,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.25,
-  "benchmark": "database (300)",
-  "k": 1,
-  "recall": 0.997,
-  "mrr": 0.997,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.25,
-  "benchmark": "database (300)",
-  "k": 3,
-  "recall": 1.0,
-  "mrr": 0.998,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.25,
-  "benchmark": "database (300)",
-  "k": 8,
-  "recall": 1.0,
-  "mrr": 0.998,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.25,
-  "benchmark": "curated (25)",
-  "k": 1,
-  "recall": 0.813,
-  "mrr": 0.84,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.25,
-  "benchmark": "curated (25)",
-  "k": 3,
-  "recall": 0.96,
-  "mrr": 0.893,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.25,
-  "benchmark": "curated (25)",
-  "k": 8,
-  "recall": 1.0,
-  "mrr": 0.9,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.0,
-  "benchmark": "database (300)",
-  "k": 1,
-  "recall": 0.74,
-  "mrr": 0.74,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.0,
-  "benchmark": "database (300)",
-  "k": 3,
-  "recall": 0.867,
-  "mrr": 0.797,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.0,
-  "benchmark": "database (300)",
-  "k": 8,
-  "recall": 0.943,
-  "mrr": 0.813,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.0,
-  "benchmark": "curated (25)",
-  "k": 1,
-  "recall": 0.773,
-  "mrr": 0.8,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.0,
-  "benchmark": "curated (25)",
-  "k": 3,
-  "recall": 0.92,
-  "mrr": 0.853,
-  "n_records": 3799
- },
- {
-  "embedder": "bge-small",
-  "boost": 0.0,
-  "benchmark": "curated (25)",
-  "k": 8,
-  "recall": 0.96,
-  "mrr": 0.863,
-  "n_records": 3799
- }
-]
+{
+ "n_records": 3799,
+ "averages": [
+  {
+   "benchmark": "database (300)",
+   "ranking": "BM25",
+   "bonus": "none",
+   "R@1": 0.9866666666666667,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.9933333333333333
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "BM25 + BGE-small",
+   "bonus": "none",
+   "R@1": 0.9833333333333333,
+   "R@3": 0.9966666666666667,
+   "R@8": 1.0,
+   "MRR": 0.9902777777777779
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "hashing",
+   "bonus": "none",
+   "R@1": 0.25333333333333335,
+   "R@3": 0.38333333333333336,
+   "R@8": 0.5333333333333333,
+   "MRR": 0.3391547619047619
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "hashing",
+   "bonus": "string",
+   "R@1": 1.0,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 1.0
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "hashing",
+   "bonus": "composition",
+   "R@1": 1.0,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 1.0
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "BGE-small",
+   "bonus": "none",
+   "R@1": 0.74,
+   "R@3": 0.8666666666666667,
+   "R@8": 0.9433333333333334,
+   "MRR": 0.8126468253968253
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "BGE-small",
+   "bonus": "string",
+   "R@1": 0.9966666666666667,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.9983333333333333
+  },
+  {
+   "benchmark": "database (300)",
+   "ranking": "BGE-small",
+   "bonus": "composition",
+   "R@1": 0.9966666666666667,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.9983333333333333
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "BM25",
+   "bonus": "none",
+   "R@1": 0.44333333333333336,
+   "R@3": 0.45666666666666667,
+   "R@8": 0.46,
+   "MRR": 0.4504166666666667
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "BM25 + BGE-small",
+   "bonus": "none",
+   "R@1": 0.48,
+   "R@3": 0.5133333333333333,
+   "R@8": 0.5466666666666666,
+   "MRR": 0.5004285714285714
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "hashing",
+   "bonus": "none",
+   "R@1": 0.15666666666666668,
+   "R@3": 0.23333333333333334,
+   "R@8": 0.29333333333333333,
+   "MRR": 0.2041825396825397
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "hashing",
+   "bonus": "string",
+   "R@1": 0.45666666666666667,
+   "R@3": 0.46,
+   "R@8": 0.46,
+   "MRR": 0.4583333333333333
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "hashing",
+   "bonus": "composition",
+   "R@1": 1.0,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 1.0
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "BGE-small",
+   "bonus": "none",
+   "R@1": 0.45666666666666667,
+   "R@3": 0.5933333333333334,
+   "R@8": 0.7066666666666667,
+   "MRR": 0.5378412698412698
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "BGE-small",
+   "bonus": "string",
+   "R@1": 0.5533333333333333,
+   "R@3": 0.65,
+   "R@8": 0.7266666666666667,
+   "MRR": 0.6083134920634921
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "ranking": "BGE-small",
+   "bonus": "composition",
+   "R@1": 0.9933333333333333,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.9966666666666667
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "BM25",
+   "bonus": "none",
+   "R@1": 0.9333333333333335,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.98
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "BM25 + BGE-small",
+   "bonus": "none",
+   "R@1": 0.8933333333333334,
+   "R@3": 0.96,
+   "R@8": 1.0,
+   "MRR": 0.9466666666666665
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "hashing",
+   "bonus": "none",
+   "R@1": 0.7733333333333334,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.8866666666666667
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "hashing",
+   "bonus": "string",
+   "R@1": 0.9733333333333334,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 1.0
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "hashing",
+   "bonus": "composition",
+   "R@1": 0.9733333333333334,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 1.0
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "BGE-small",
+   "bonus": "none",
+   "R@1": 0.7733333333333334,
+   "R@3": 0.92,
+   "R@8": 0.96,
+   "MRR": 0.8633333333333333
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "BGE-small",
+   "bonus": "string",
+   "R@1": 0.8133333333333335,
+   "R@3": 0.96,
+   "R@8": 1.0,
+   "MRR": 0.9
+  },
+  {
+   "benchmark": "curated (25)",
+   "ranking": "BGE-small",
+   "bonus": "composition",
+   "R@1": 0.8133333333333335,
+   "R@3": 0.96,
+   "R@8": 1.0,
+   "MRR": 0.9
+  }
+ ],
+ "mcnemar_first_record": [
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25",
+    "none"
+   ],
+   "only_first": 4,
+   "only_second": 0,
+   "p": 0.125
+  },
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25 + BGE-small",
+    "none"
+   ],
+   "only_first": 5,
+   "only_second": 0,
+   "p": 0.0625
+  },
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "none"
+   ],
+   "only_first": 224,
+   "only_second": 0,
+   "p": 7.418412301374843e-68
+  },
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "composition"
+   ],
+   "only_first": 0,
+   "only_second": 0,
+   "p": 1.0
+  },
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "none"
+   ],
+   "only_first": 78,
+   "only_second": 0,
+   "p": 6.617444900424222e-24
+  },
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "string"
+   ],
+   "only_first": 1,
+   "only_second": 0,
+   "p": 1.0
+  },
+  {
+   "benchmark": "database (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "composition"
+   ],
+   "only_first": 1,
+   "only_second": 0,
+   "p": 1.0
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25",
+    "none"
+   ],
+   "only_first": 4,
+   "only_second": 0,
+   "p": 0.125
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25 + BGE-small",
+    "none"
+   ],
+   "only_first": 2,
+   "only_second": 9,
+   "p": 0.0654296875
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "none"
+   ],
+   "only_first": 91,
+   "only_second": 1,
+   "p": 3.75624008630037e-26
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "composition"
+   ],
+   "only_first": 0,
+   "only_second": 163,
+   "p": 1.7105694144590052e-49
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "none"
+   ],
+   "only_first": 33,
+   "only_second": 33,
+   "p": 1.0
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "string"
+   ],
+   "only_first": 1,
+   "only_second": 30,
+   "p": 2.9802322387695312e-08
+  },
+  {
+   "benchmark": "usual formulas (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "composition"
+   ],
+   "only_first": 1,
+   "only_second": 162,
+   "p": 2.8053338397127686e-47
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25",
+    "none"
+   ],
+   "only_first": 1,
+   "only_second": 0,
+   "p": 1.0
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25 + BGE-small",
+    "none"
+   ],
+   "only_first": 2,
+   "only_second": 0,
+   "p": 0.5
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "none"
+   ],
+   "only_first": 5,
+   "only_second": 0,
+   "p": 0.0625
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "composition"
+   ],
+   "only_first": 0,
+   "only_second": 0,
+   "p": 1.0
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "none"
+   ],
+   "only_first": 5,
+   "only_second": 0,
+   "p": 0.0625
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "string"
+   ],
+   "only_first": 4,
+   "only_second": 0,
+   "p": 0.125
+  },
+  {
+   "benchmark": "curated (25)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "composition"
+   ],
+   "only_first": 4,
+   "only_second": 0,
+   "p": 0.125
+  }
+ ]
+}

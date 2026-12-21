@@ -8,6 +8,12 @@ that database (a closed-book model can only approximate it). Only formulas that 
 unique within their database are used, so that the question identifies one record.
 Band-gap questions skip metals (gap < 0.1 eV); lattice-constant questions use hexagonal
 and square cells only. Sampling is deterministic (``--seed``).
+
+    python benchmarks/make_db_questions.py --conventional benchmarks/db_questions.jsonl \
+        -o benchmarks/db_questions_conventional.jsonl
+
+rewrites the formulas of an existing set in the IUPAC order of the elements (MC2D lists
+BrLaO, a chemist asks for LaOBr) and leaves everything else as it is.
 """
 
 from __future__ import annotations
@@ -15,10 +21,11 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from llmatter2d.schema import Material2D, load_materials
+from llmatter2d.schema import Material2D, conventional_formula, load_materials
 
 DB_NAMES = {"MC2D": "the Materials Cloud 2D database (MC2D)", "JARVIS-DFT": "JARVIS-DFT"}
 GAP_WORDING = {
@@ -77,6 +84,13 @@ def candidates(materials: list[Material2D]) -> dict[tuple[str, str], list[dict]]
     return pool
 
 
+def with_conventional_formulas(questions: list[dict]) -> list[dict]:
+    """The same questions with every formula in IUPAC order (``BrLaO`` -> ``LaOBr``)."""
+    return [{**q, "question": re.sub(r"(?<=monolayer )[A-Za-z0-9]+(?= in )",
+                                     lambda m: conventional_formula(m.group()), q["question"])}
+            for q in questions]
+
+
 def make_questions(materials: list[Material2D], plan: dict = DEFAULT_PLAN,
                    seed: int = 2026) -> list[dict]:
     rng = random.Random(seed)
@@ -96,12 +110,20 @@ def make_questions(materials: list[Material2D], plan: dict = DEFAULT_PLAN,
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("materials", nargs="+", help="JSON-lines files from `llmatter2d ingest`")
+    p.add_argument("materials", nargs="*", help="JSON-lines files from `llmatter2d ingest`")
+    p.add_argument("--conventional", metavar="QUESTIONS",
+                   help="rewrite the formulas of this question set instead of sampling a new one")
     p.add_argument("-o", "--output", default="benchmarks/db_questions.jsonl")
     p.add_argument("--seed", type=int, default=2026)
     a = p.parse_args()
-    materials = [m for path in a.materials for m in load_materials(path)]
-    questions = make_questions(materials, seed=a.seed)
+    if bool(a.materials) == bool(a.conventional):
+        p.error("give either JSON-lines files or --conventional QUESTIONS")
+    if a.conventional:
+        lines = Path(a.conventional).read_text(encoding="utf-8").splitlines()
+        questions = with_conventional_formulas([json.loads(x) for x in lines if x.strip()])
+    else:
+        materials = [m for path in a.materials for m in load_materials(path)]
+        questions = make_questions(materials, seed=a.seed)
     with open(a.output, "w", encoding="utf-8") as fh:
         for q in questions:
             fh.write(json.dumps(q, ensure_ascii=False) + "\n")

@@ -181,8 +181,10 @@ Two question sets ship with the repository: 25 curated questions
 (`benchmarks/seed_questions.jsonl`) and 300 questions generated from MC2D and JARVIS-DFT
 records (`benchmarks/db_questions.jsonl`). On the 3799-record knowledge base built from
 MC2D, JARVIS-2D and the seed set, the record holding the answer is ranked first for
-99.7-100% of the database questions with the exact formula match enabled, against 25%
-(lexical) and 74% (dense) without it; full table in
+99.7-100% of the database questions with the bonus for the material named in the question,
+against 98.7% with BM25. When the formulas are written in the usual order instead of the order
+of the database (LaOBr, not BrLaO), BM25 and the default string match fall to 44-46% and the
+composition match, `KnowledgeBase(formula_match="composition")`, keeps 100%; full table in
 [experiments/tables/retrieval.md](experiments/tables/retrieval.md).
 
 ## Reproducibility
