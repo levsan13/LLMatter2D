@@ -54,10 +54,12 @@ MODES = ("rag", "closed_book")
 
 
 def answers_path(qset: str, tag: str, run_index: int = 1, match: str = "string") -> Path:
-    """Run 1 is answers_<set>_<tag>.jsonl; repeated runs add a _run<N> suffix. Answers obtained
-    with the composition match go to results/composition/, apart from those of the article."""
+    """Run 1 is answers_<set>_<tag>.jsonl; repeated runs add a _run<N> suffix. The answers
+    of the article are in results/; those with the composition match go to results/composition/
+    and those to the usual formulas with the string match to results/string/."""
     suffix = "" if run_index == 1 else f"_run{run_index}"
-    folder = PAPER / "results" / ("" if match == "string" else match)
+    of_article = match == "string" and qset in QUESTION_SETS
+    folder = PAPER / "results" / ("" if of_article else match)
     return folder / f"answers_{qset}_{tag}{suffix}.jsonl"
 
 

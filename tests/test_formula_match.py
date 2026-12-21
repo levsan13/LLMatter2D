@@ -97,6 +97,7 @@ def test_composition_answers_are_kept_apart_from_those_of_the_article():
     assert path("db_questions", "m").parent.name == "results"
     assert path("db_questions", "m", 2, "composition").parts[-2:] == (
         "composition", "answers_db_questions_m_run2.jsonl")
+    assert path("db_questions_conventional", "m").parent.name == "string"
 
 
 def test_cli_option_reaches_the_knowledge_base(capsys):
