@@ -27,6 +27,11 @@ All notable changes to LLMatter2D are listed here. The project follows
 * `experiments/scripts/range_sensitivity.py`: the closed-book accuracies when an answer that starts
   with a range (`20-40 meV`) is graded on the lower bound, the midpoint or the whole range instead
   of the bound that carries the unit.
+* Grading: powers of ten in HTML (`10<sup>6</sup> m/s`), units in words (`electron volts`) and
+  powers of ten without a mantissa are read, and an uncertainty (`0.23 ± 0.03 eV`) is not taken
+  for a value. All stored answers were graded again. Ten curated answers without retrieval, marked
+  wrong before, are correct; one of them is among the answers of v0.1.0 (Gemma-3-12B without
+  retrieval: 32.0% instead of 30.7%). No answer with retrieval changes.
 * DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
   no result changed.
 * CITATION.cff and .zenodo.json carry the author's ORCID.

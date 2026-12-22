@@ -3,4 +3,4 @@
 | mode | n | recall_at_k | mrr | accuracy | accuracy_lenient | citation_valid | citation_precise | errors |
 |---|---|---|---|---|---|---|---|---|
 | rag | 25 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 0.968 | 0 |
-| closed_book | 25 | - | - | 0.28 | 0.64 | - | - | 0 |
+| closed_book | 25 | - | - | 0.32 | 0.68 | - | - | 0 |

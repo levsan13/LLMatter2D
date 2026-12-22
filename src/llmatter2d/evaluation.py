@@ -68,14 +68,14 @@ def load_benchmark(path: str | Path) -> list[BenchmarkItem]:
 
 # ------------------------------------------------------------------------- answer parsing
 
-_SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻−", "0123456789--")
+_SUPERSCRIPT = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
 _UNIT_ALIASES = {
     "ev": "eV", "mev": "meV", "å": "A", "a": "A", "angstrom": "A", "angstroms": "A",
     "nm": "nm", "m/s": "m/s", "km/s": "km/s", "k": "K", "mub": "muB", "μb": "muB",
 }
 _TO_BASE = {"meV": ("eV", 1e-3), "nm": ("A", 10.0), "km/s": ("m/s", 1e3)}
 _QUANTITY = re.compile(
-    r"(?<![\w.])(\d+(?:[.,]\d+)?)"                       # mantissa
+    r"(?<![\w.^])(\d+(?:[.,]\d+)?)"                      # mantissa
     r"(?:\s*(?:[x×·*]\s*10\s*\^?\s*([+-]?\d+)|e([+-]?\d+)))?"  # x 10^n or e-notation
     r"\s*(meV|eV|Å|angstroms?|(?-i:A)|nm|km/s|m\s*/\s*s|m\s*s\s*\^?-1|(?-i:K)|μB|muB)(?![\w/])",
     re.IGNORECASE,
@@ -88,10 +88,27 @@ _LATEX_SUBS = [
                 r"mbox|operatorname|rm|bf|it)\b\s*"), ""),
     (re.compile(r"\\[()\[\]]"), " "),                                 # \( \) \[ \]
     (re.compile(r"\\times|\\cdot"), "×"),
+    (re.compile(r"\\(?:approx|simeq|sim)(?![A-Za-z])"), "≈"),          # \approx1.7
     (re.compile(r"\\[,;:! ]|~|\\quad|\\qquad"), " "),                 # thin spaces
     (re.compile(r"\^\s*\{\s*([+-]?\d+)\s*\}"), r"^\1"),                # 10^{6} -> 10^6
     (re.compile(r"\\AA\b|\\mathring\s*\{?A\}?"), "Å"),
 ]
+
+
+_PROSE_SUBS = [(re.compile(pattern, re.IGNORECASE), repl) for pattern, repl in (
+    (r"<sup>\s*([+-]?\d+)\s*</sup>", r"^\1"),                          # 10<sup>6</sup>
+    (r"\bmilli[\s-]?electron[\s-]?volts?\b", "meV"),                  # units in words
+    (r"\belectron[\s-]?volts?\b", "eV"),
+    (r"\bkilomet(?:er|re)s?\s+per\s+second\b", "km/s"),
+    (r"\bmet(?:er|re)s?\s+per\s+second\b", "m/s"),
+    (r"\bnanomet(?:er|re)s?\b", "nm"),
+    (r"\bångstr[öo]ms?\b", "Å"),
+    (r"\bkelvins?\b", "K"),
+    # 0.23 ± 0.03 eV and 0.23 eV ± 0.03 eV are 0.23 eV
+    (r"(?<=[\dVÅmKs])\s*(?:±|\\pm|\+/-)\s*\d+(?:[.,]\d+)?", ""),
+    (r"\(\s*([\d.,\s–-]*\d)\s*\)\s*(?=[x×·*]\s*10)", r"\1 "),          # (1.0 ± 0.1) × 10^6
+    (r"(?<![\w.,^x×·*])(?<![x×·*]\s)10\s*\^\s*([+-]?\d+)", r"1×10^\1"),  # 10^6 alone
+)]
 
 
 def _strip_latex(text: str) -> str:
@@ -100,13 +117,25 @@ def _strip_latex(text: str) -> str:
     return text.replace("{", "").replace("}", "")
 
 
+def plain_notation(text: str) -> str:
+    """The text with its quantities in plain notation: ``1.0×10^6 m/s`` for Unicode
+    superscripts, LaTeX, HTML and units in words; uncertainties are dropped."""
+    text = _SUPERSCRIPT.sub(lambda m: "^" + unicodedata.normalize("NFKC", m.group()), text)
+    text = text.replace("\u2212", "-").replace("\u212b", "Å")  # minus and angstrom signs
+    text = re.sub(r"\s+", " ", _strip_latex(text))
+    for pattern, repl in _PROSE_SUBS:
+        text = pattern.sub(repl, text)
+    return text
+
+
 def extract_quantities(text: str) -> list[tuple[float, str]]:
     """Numbers with units found in free text, converted to base units (eV, A, m/s, K).
 
-    Plain text, Unicode superscripts and LaTeX notation (as written by some models,
-    e.g. ``1\\times10^{6}\\,\\text{m s}^{-1}``) are understood.
+    Plain text, Unicode superscripts, LaTeX notation (as written by some models, e.g.
+    ``1\\times10^{6}\\,\\text{m s}^{-1}``), HTML (``10<sup>6</sup>``) and units in words
+    (``electron volts``) are understood. The uncertainty in ``0.23 ± 0.03 eV`` is not a value.
     """
-    text = _strip_latex(text.translate(_SUPERSCRIPT)).replace("Å", "Å")  # angstrom sign
+    text = plain_notation(text)
     out = []
     for mant, exp1, exp2, unit in _QUANTITY.findall(text):
         value = float(mant.replace(",", "."))

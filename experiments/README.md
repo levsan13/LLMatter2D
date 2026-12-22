@@ -163,8 +163,10 @@ downloading the databases again.
 Grading: numerical answers are graded on the first value with the expected unit
 (strict; for a range such as `20-40 meV`, the bound that carries the unit); the lenient
 criterion, any value within tolerance, is also reported because closed-book answers often
-list several candidate values. The parser reads LaTeX (also bold, `\mathbf{3.73~\text{\AA}}`)
-and decimal commas; keywords are matched after Unicode normalization (non-breaking hyphens);
+list several candidate values. The parser reads LaTeX (also bold, `\mathbf{3.73~\text{\AA}}`),
+powers of ten in HTML (`10<sup>6</sup> m/s`), units in words (`electron volts`) and decimal
+commas, and an uncertainty (`0.23 ± 0.03 eV`) is not taken for a value; keywords are matched
+after Unicode normalization (non-breaking hyphens);
 refusals are detected with straight or typographic apostrophes. To re-apply the grader to
 stored answers after a change: `llmatter2d regrade <results.jsonl> <questions.jsonl>`.
 

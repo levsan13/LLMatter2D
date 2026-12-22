@@ -8,10 +8,10 @@
    "starts with a range": 61.3
   },
   "qwen2.5-7b": {
-   "bound with the unit": 36.0,
-   "lower bound": 37.3,
-   "midpoint": 36.0,
-   "whole range": 37.3,
+   "bound with the unit": 40.0,
+   "lower bound": 41.3,
+   "midpoint": 40.0,
+   "whole range": 41.3,
    "starts with a range": 13.3
   },
   "llama-3.1-8b": {
@@ -22,11 +22,11 @@
    "starts with a range": 25.3
   },
   "gemma-3-12b": {
-   "bound with the unit": 30.7,
-   "lower bound": 29.3,
-   "midpoint": 33.3,
-   "whole range": 42.7,
-   "starts with a range": 58.7
+   "bound with the unit": 32.0,
+   "lower bound": 33.3,
+   "midpoint": 37.3,
+   "whole range": 46.7,
+   "starts with a range": 61.3
   },
   "gpt-oss-20b": {
    "bound with the unit": 90.7,
@@ -36,18 +36,18 @@
    "starts with a range": 20.0
   },
   "mistral-small-3.2-24b": {
-   "bound with the unit": 76.0,
-   "lower bound": 73.3,
-   "midpoint": 77.3,
-   "whole range": 77.3,
-   "starts with a range": 8.0
+   "bound with the unit": 80.0,
+   "lower bound": 77.3,
+   "midpoint": 81.3,
+   "whole range": 81.3,
+   "starts with a range": 9.3
   },
   "gemma-3-27b": {
-   "bound with the unit": 36.0,
-   "lower bound": 48.0,
-   "midpoint": 48.0,
-   "whole range": 60.0,
-   "starts with a range": 60.0
+   "bound with the unit": 42.7,
+   "lower bound": 53.3,
+   "midpoint": 50.7,
+   "whole range": 61.3,
+   "starts with a range": 58.7
   }
  },
  "database": {
@@ -56,7 +56,7 @@
    "lower bound": 7.0,
    "midpoint": 7.7,
    "whole range": 8.0,
-   "starts with a range": 12.0
+   "starts with a range": 11.3
   },
   "qwen2.5-7b": {
    "bound with the unit": 3.3,

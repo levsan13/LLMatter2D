@@ -102,10 +102,10 @@
    "cells": {
     "closed_curated": {
      "runs": 3,
-     "accuracy": 0.36,
-     "min": 0.36,
-     "max": 0.36,
-     "lenient": 0.37333333333333335,
+     "accuracy": 0.4,
+     "min": 0.4,
+     "max": 0.4,
+     "lenient": 0.41333333333333333,
      "declined": 0
     },
     "closed_database": {
@@ -311,10 +311,10 @@
    "cells": {
     "closed_curated": {
      "runs": 3,
-     "accuracy": 0.3066666666666667,
+     "accuracy": 0.32,
      "min": 0.28,
      "max": 0.36,
-     "lenient": 0.56,
+     "lenient": 0.6,
      "declined": 0
     },
     "closed_database": {
@@ -520,10 +520,10 @@
    "cells": {
     "closed_curated": {
      "runs": 3,
-     "accuracy": 0.76,
-     "min": 0.72,
-     "max": 0.8,
-     "lenient": 0.76,
+     "accuracy": 0.8,
+     "min": 0.76,
+     "max": 0.84,
+     "lenient": 0.8,
      "declined": 0
     },
     "closed_database": {
@@ -617,11 +617,11 @@
   "gemma-3-27b": {
    "cells": {
     "closed_curated": {
-     "runs": 1,
-     "accuracy": 0.36,
-     "min": 0.36,
-     "max": 0.36,
-     "lenient": 0.6,
+     "runs": 3,
+     "accuracy": 0.4266666666666667,
+     "min": 0.4,
+     "max": 0.48,
+     "lenient": 0.5733333333333334,
      "declined": 0
     },
     "closed_database": {

@@ -28,6 +28,25 @@ BENCH = Path(__file__).parents[1] / "benchmarks" / "seed_questions.jsonl"
     ("0.3 nm", [(3.0, "A")]),
     ("Tc = 45 K", [(45.0, "K")]),
     ("it is 3 and more; 45 k", []),
+    # HTML and units in words, as some models write them
+    ("**1.0 x 10<sup>6</sup> m/s**", [(1.0e6, "m/s")]),
+    ("0.9 to 1.2 × 10<sup>6</sup> m s<sup>-1</sup>", [(1.2e6, "m/s")]),
+    ("1.0 × 10^6 meters per second (m/s)", [(1.0e6, "m/s")]),
+    ("1000 kilometres per second", [(1.0e6, "m/s")]),
+    ("1.9 electron volts (eV)", [(1.9, "eV")]),
+    ("24 milli-electronvolts", [(0.024, "eV")]),
+    ("0.246 nanometers or 2.46 Ångströms", [(2.46, "A"), (2.46, "A")]),
+    ("45 Kelvin", [(45.0, "K")]),
+    # an uncertainty is not a value
+    ("around **0.23 ± 0.03 eV**", [(0.23, "eV")]),
+    (r"$1.73\pm0.05~\text{eV}$", [(1.73, "eV")]),
+    ("a = 3.16 Å ± 0.02 Å", [(3.16, "A")]),
+    ("(1.0 ± 0.1) × 10^6 m/s", [(1.0e6, "m/s")]),
+    ("(0.9–1.1) × 10⁶ m/s", [(1.1e6, "m/s")]),
+    # a power of ten without a mantissa, and a number next to a LaTeX command
+    ("about 10^6 m/s, i.e. 10⁶ m s⁻¹", [(1.0e6, "m/s"), (1.0e6, "m/s")]),
+    (r"\(v_F\approx1.1\times10^{6}\,\text{m s}^{-1}\)", [(1.1e6, "m/s")]),
+    ("a tensile strain of 10−3 at 1.6 eV", [(1.6, "eV")]),
 ])
 def test_extract_quantities(text, expected):
     got = extract_quantities(text)

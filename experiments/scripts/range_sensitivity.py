@@ -34,7 +34,7 @@ def base_unit(unit: str | None) -> tuple[str, float]:
 def first_quantity(text: str, unit: str) -> tuple[float | None, float | None]:
     """(lower bound, value) of the first quantity with the unit; the lower bound is None if the
     quantity does not end a range."""
-    text = ev._strip_latex(text.translate(ev._SUPERSCRIPT)).replace("Å", "Å")
+    text = ev.plain_notation(text)
     for m in ev._QUANTITY.finditer(text):
         found = ev.extract_quantities(m.group(0))
         if not found or found[0][1] != unit:
