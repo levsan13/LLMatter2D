@@ -1,7 +1,9 @@
+import hashlib
 from types import SimpleNamespace
 
 import pytest
 
+from llmatter2d.ingest.seed import load_seed_entries
 from llmatter2d.llm import get_llm
 from llmatter2d.llm.claude import ClaudeLLM
 from llmatter2d.rag import Filters, KnowledgeBase, RAGPipeline, material_to_card
@@ -17,6 +19,21 @@ def test_card_contains_numbers_with_methods(kb):
     assert "1.7 eV (DFT-PBE" in card
     assert "SOC splitting 0.145 eV" in card
     assert "Miwa" in card
+
+
+# SHA-256 of the 13 curated cards, the same in every run stored in experiments/results
+CURATED_CARDS = "a1028d88f600801c6e01df4068960878dd722ea4a3bcfe3d1e9103400ad0c62d"
+
+
+def test_curated_cards_are_those_of_the_runs_and_hide_later_references(kb):
+    entries = load_seed_entries()
+    cards = [material_to_card(kb.get(f"seed:{e['id']}")) for e in entries]
+    assert hashlib.sha256("\n\n".join(cards).encode()).hexdigest() == CURATED_CARDS
+    for entry, card in zip(entries, cards):
+        assert entry.get("references") or entry.get("value_references")
+        for ref in entry.get("value_references", []):
+            assert set(ref) == {"value", "reported", "reference", "doi"}
+            assert ref["doi"].startswith("10.") and ref["reference"] not in card
 
 
 def test_formula_query_ranks_material_first(kb):

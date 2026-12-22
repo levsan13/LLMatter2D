@@ -19,6 +19,10 @@
 * Records from different sources are kept apart (`uid = "<source>:<id>"`). Cross-source
   merging of the same material is supported by `Material2D.merge` but is not automatic,
   because matching structures across databases needs a structure-matching step (planned).
+* The cards of the seed set show the papers in `references`. The papers behind its other values
+  are in `value_references` of `seed_materials.json`, with what each one reports and its DOI.
+  They were added after the benchmark was run, so the cards do not show them: a card with new
+  text would no longer be the one that the models read.
 * Licences: each database has its own terms of use and citation requests. Do not commit
   downloaded databases to this repository (`data/raw/` is git-ignored).
 

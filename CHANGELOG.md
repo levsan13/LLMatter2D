@@ -38,6 +38,13 @@ All notable changes to LLMatter2D are listed here. The project follows
   periods), a flat band at zero energy is given as 0 instead of +0, and the tables of retrieval and
   of the models have wider columns with a rule under every group of columns; no number changed.
 * CITATION.cff and .zenodo.json carry the author's ORCID.
+* Curated records: `value_references` in `seed_materials.json` gives the papers behind the values
+  whose card names none, with what each paper reports and its DOI: WS2, WSe2 and 1T-TaS2, the
+  optical gap of MoSe2, the lattice constant of MoS2, the PBE gap of hBN, the HSE06 gap of
+  phosphorene and the buckling of silicene and germanene. No value changed. The cards do not show
+  these papers and are still the ones that the models read (checked by a test). The HSE06 gap of
+  phosphorene, 1.5 eV, is from Qiao et al.: the paper named in its card has about 1.1 eV in Fig. 1
+  of the arXiv version.
 
 ## 0.1.0 (2026-12-07)
 

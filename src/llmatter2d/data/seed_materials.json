@@ -1,5 +1,5 @@
 {
-  "_comment": "Curated seed set of well-known 2D materials for demos and tests. Values are approximate literature numbers; production knowledge bases should be built from the ingested DFT databases (C2DB, MC2D, 2DMatPedia, JARVIS) and from ARPES/Wannier data with full provenance.",
+  "_comment": "Curated seed set of well-known 2D materials for demos and tests. Values are approximate literature numbers; production knowledge bases should be built from the ingested DFT databases (C2DB, MC2D, 2DMatPedia, JARVIS) and from ARPES/Wannier data with full provenance. 'references' are shown in the card of a record. 'value_references' are not: they are the papers, compared with the stored values after the benchmark was run, behind values whose card names no paper.",
   "materials": [
     {
       "id": "graphene", "name": "graphene", "formula": "C",
@@ -24,7 +24,11 @@
       ],
       "magnetic_state": "NM", "experimentally_realized": true,
       "tags": ["insulator", "dielectric", "archimedean:6^3"],
-      "references": ["Elias et al., Nat. Commun. 10, 2639 (2019)"]
+      "references": ["Elias et al., Nat. Commun. 10, 2639 (2019)"],
+      "value_references": [
+        {"value": "band gap (DFT-PBE)", "reported": "4.70 eV, direct at K",
+         "reference": "Zhang et al., Phys. Rev. Lett. 128, 047402 (2022)", "doi": "10.1103/PhysRevLett.128.047402"}
+      ]
     },
     {
       "id": "MoS2-1H", "name": "molybdenum disulfide (1H)", "formula": "MoS2",
@@ -39,7 +43,11 @@
                  "reference": "Miwa et al., Phys. Rev. Lett. 114, 046802 (2015)"}],
       "tags": ["TMD", "semiconductor", "valleytronics"],
       "references": ["Mak et al., Phys. Rev. Lett. 105, 136805 (2010)",
-                     "Liu et al., Phys. Rev. B 88, 085433 (2013) (three-band TB model)"]
+                     "Liu et al., Phys. Rev. B 88, 085433 (2013) (three-band TB model)"],
+      "value_references": [
+        {"value": "lattice constant", "reported": "3.16 A, quoted there from earlier work",
+         "reference": "Zhao et al., ACS Nano 7, 791 (2013)", "doi": "10.1021/nn305275h"}
+      ]
     },
     {
       "id": "MoSe2-1H", "name": "molybdenum diselenide (1H)", "formula": "MoSe2",
@@ -49,7 +57,11 @@
       "arpes": [{"soc_splitting_eV": 0.18, "k_point": "K",
                  "notes": "Valence-band spin-orbit splitting at K",
                  "reference": "Zhang et al., Nat. Nanotechnol. 9, 111 (2014)"}],
-      "tags": ["TMD", "semiconductor", "valleytronics"]
+      "tags": ["TMD", "semiconductor", "valleytronics"],
+      "value_references": [
+        {"value": "optical gap", "reported": "1.55 eV, A exciton read from Fig. 5",
+         "reference": "Li et al., Phys. Rev. B 90, 205422 (2014)", "doi": "10.1103/PhysRevB.90.205422"}
+      ]
     },
     {
       "id": "WS2-1H", "name": "tungsten disulfide (1H)", "formula": "WS2",
@@ -58,7 +70,17 @@
       "magnetic_state": "NM", "experimentally_realized": true,
       "arpes": [{"soc_splitting_eV": 0.42, "k_point": "K",
                  "notes": "Large valence-band spin-orbit splitting at K (approximate)"}],
-      "tags": ["TMD", "semiconductor", "valleytronics"]
+      "tags": ["TMD", "semiconductor", "valleytronics"],
+      "value_references": [
+        {"value": "optical gap", "reported": "1.97 eV, photoluminescence at 630 nm",
+         "reference": "Zhao et al., ACS Nano 7, 791 (2013)", "doi": "10.1021/nn305275h"},
+        {"value": "optical gap", "reported": "2.01 eV, A exciton read from Fig. 5",
+         "reference": "Li et al., Phys. Rev. B 90, 205422 (2014)", "doi": "10.1103/PhysRevB.90.205422"},
+        {"value": "spin-orbit splitting", "reported": "0.419(11) eV, ARPES, on Au(111)",
+         "reference": "Dendzik et al., Phys. Rev. B 92, 245442 (2015)", "doi": "10.1103/PhysRevB.92.245442"},
+        {"value": "lattice constant and half-thickness", "reported": "3.1532 A and 1.571 A, bulk",
+         "reference": "Schutte et al., J. Solid State Chem. 70, 207 (1987)", "doi": "10.1016/0022-4596(87)90057-0"}
+      ]
     },
     {
       "id": "WSe2-1H", "name": "tungsten diselenide (1H)", "formula": "WSe2",
@@ -67,7 +89,19 @@
       "magnetic_state": "NM", "experimentally_realized": true,
       "arpes": [{"soc_splitting_eV": 0.47, "k_point": "K",
                  "notes": "Valence-band spin-orbit splitting at K (approximate, ~0.45-0.5 eV reported)"}],
-      "tags": ["TMD", "semiconductor", "valleytronics"]
+      "tags": ["TMD", "semiconductor", "valleytronics"],
+      "value_references": [
+        {"value": "optical gap", "reported": "1.65 eV, photoluminescence at 750 nm",
+         "reference": "Zhao et al., ACS Nano 7, 791 (2013)", "doi": "10.1021/nn305275h"},
+        {"value": "optical gap", "reported": "1.65 eV, A exciton read from Fig. 5",
+         "reference": "Li et al., Phys. Rev. B 90, 205422 (2014)", "doi": "10.1103/PhysRevB.90.205422"},
+        {"value": "spin-orbit splitting", "reported": "0.469(8) eV, ARPES, on graphene",
+         "reference": "Nakamura et al., Phys. Rev. B 101, 165103 (2020)", "doi": "10.1103/PhysRevB.101.165103"},
+        {"value": "lattice constant and half-thickness", "reported": "3.282 A and 1.671 A, bulk",
+         "reference": "Schutte et al., J. Solid State Chem. 70, 207 (1987)", "doi": "10.1016/0022-4596(87)90057-0"},
+        {"value": "half-thickness", "reported": "1.68 A, half the calculated Se-Se distance (3.363 A, GGA)",
+         "reference": "Liu et al., Phys. Rev. B 88, 085433 (2013)", "doi": "10.1103/PhysRevB.88.085433"}
+      ]
     },
     {
       "id": "TaS2-1T", "name": "tantalum disulfide (1T)", "formula": "TaS2",
@@ -75,7 +109,15 @@
       "band_gaps": [],
       "magnetic_state": "NM", "experimentally_realized": true,
       "tags": ["TMD", "charge-density-wave", "Mott", "correlated"],
-      "notes": "Commensurate sqrt(13)xsqrt(13) 'Star-of-David' CDW at low temperature with a Mott-like gap; the undistorted 1T cell is stored here."
+      "notes": "Commensurate sqrt(13)xsqrt(13) 'Star-of-David' CDW at low temperature with a Mott-like gap; the undistorted 1T cell is stored here.",
+      "value_references": [
+        {"value": "lattice constant and half-thickness", "reported": "a = 3.365 A and c/4 = 1.474 A, bulk, as quoted in arXiv:1511.04462",
+         "reference": "Spijkerman et al., Phys. Rev. B 56, 13757 (1997)", "doi": "10.1103/PhysRevB.56.13757"},
+        {"value": "charge-density wave and Mott gap", "reported": "bulk: commensurate below 200 K, one localized electron per star of 13 Ta",
+         "reference": "Fazekas and Tosatti, Philos. Mag. B 39, 229 (1979)", "doi": "10.1080/13642817908245359"},
+        {"value": "charge-density wave and Mott gap", "reported": "monolayer: commensurate at low temperature, with a Mott gap",
+         "reference": "Lin et al., Nano Res. 13, 133 (2020)", "doi": "10.1007/s12274-019-2584-4"}
+      ]
     },
     {
       "id": "phosphorene", "name": "black phosphorene", "formula": "P",
@@ -86,7 +128,11 @@
       ],
       "magnetic_state": "NM", "experimentally_realized": true,
       "tags": ["Xene-like", "semiconductor", "anisotropic"],
-      "references": ["Liu et al., ACS Nano 8, 4033 (2014)"]
+      "references": ["Liu et al., ACS Nano 8, 4033 (2014)"],
+      "value_references": [
+        {"value": "band gap (DFT-HSE06)", "reported": "1.51 eV, direct at Gamma",
+         "reference": "Qiao et al., Nat. Commun. 5, 4475 (2014)", "doi": "10.1038/ncomms5475"}
+      ]
     },
     {
       "id": "silicene", "name": "silicene", "formula": "Si",
@@ -96,7 +142,11 @@
       "experimentally_realized": true,
       "tags": ["Xene", "Dirac", "quantum spin Hall", "buckled", "archimedean:6^3"],
       "references": ["Liu, Feng, Yao, Phys. Rev. Lett. 107, 076802 (2011)",
-                     "Vogt et al., Phys. Rev. Lett. 108, 155501 (2012) (growth on Ag(111))"]
+                     "Vogt et al., Phys. Rev. Lett. 108, 155501 (2012) (growth on Ag(111))"],
+      "value_references": [
+        {"value": "buckling", "reported": "0.44 A (DFT-LDA)",
+         "reference": "Cahangirov et al., Phys. Rev. Lett. 102, 236804 (2009)", "doi": "10.1103/PhysRevLett.102.236804"}
+      ]
     },
     {
       "id": "germanene", "name": "germanene", "formula": "Ge",
@@ -104,7 +154,11 @@
       "band_gaps": [{"value_eV": 0.024, "method": "DFT (with SOC)", "location": "K", "with_soc": true}],
       "dirac_cone": true, "soc_gap": 0.024, "topology": "QSH", "magnetic_state": "NM",
       "tags": ["Xene", "Dirac", "quantum spin Hall", "buckled", "archimedean:6^3"],
-      "references": ["Liu, Feng, Yao, Phys. Rev. Lett. 107, 076802 (2011)"]
+      "references": ["Liu, Feng, Yao, Phys. Rev. Lett. 107, 076802 (2011)"],
+      "value_references": [
+        {"value": "buckling", "reported": "0.64 A (DFT-LDA)",
+         "reference": "Cahangirov et al., Phys. Rev. Lett. 102, 236804 (2009)", "doi": "10.1103/PhysRevLett.102.236804"}
+      ]
     },
     {
       "id": "stanene", "name": "stanene", "formula": "Sn",

@@ -4,6 +4,10 @@ The seed file stores compact *prototype* descriptions (honeycomb, 1H/1T-MX2,
 puckered) that are expanded into full structures here. It is meant for demos,
 tests and as a sanity anchor for the RAG stack - not as a replacement for the
 DFT databases.
+
+The ``references`` of an entry are shown in its card. Its ``value_references``
+are not read here on purpose: they were added after the benchmark was run, and
+the cards must stay those that the models read.
 """
 
 from __future__ import annotations
