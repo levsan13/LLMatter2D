@@ -97,15 +97,12 @@ def to_markdown(rows: list[dict], tags: list[str]) -> str:
 
 
 def to_latex(rows: list[dict], tags: list[str]) -> str:
-    def sym(name: str) -> str:
-        return "$" + name.replace(".", r"\!\cdot\!") + "$"
-
     head = " & ".join(MODELS.get(t, t) for t in tags)
     lines = [r"\begin{tabular}{rlll" + "c" * len(tags) + "}", r"\toprule",
              rf"\# & Formula & Tiling & DFT & {head} \\", r"\midrule"]
     for r in rows:
         cells = " & ".join(f"{r[t][0]}/{r[t][1]}" for t in tags)
-        lines.append(f"{r['n']} & {r['formula']} & {sym(r['tiling'])} & {r['dft']} & {cells} \\\\")
+        lines.append(f"{r['n']} & {r['formula']} & ${r['tiling']}$ & {r['dft']} & {cells} \\\\")
     lines += [r"\midrule"]
     agree = " & ".join("{}/{}".format(*agreement(rows, t)) for t in tags)
     base = " & ".join("{}/{}".format(*agreement(rows, t, always_implausible=True)) for t in tags)

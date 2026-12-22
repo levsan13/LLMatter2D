@@ -8,7 +8,7 @@
 | 3^2.4.3.4 | snub-square | 4 | 5 | 1.072 | no | - | X, Y | G, M | - |
 | 3.4.6.4 | rhombitrihexagonal | 6 | 4 | 0.928 | no | - | K, M | G | G |
 | 3.6.3.6 | kagome | 3 | 4 | 0.866 | no | +2 | K | G | - |
-| 3.12^2 | truncated-hexagonal | 6 | 3 | 0.497 | no | +0, +2 | K | G | - |
+| 3.12^2 | truncated-hexagonal | 6 | 3 | 0.497 | no | 0, +2 | K | G | - |
 | 4.6.12 | truncated-trihexagonal | 12 | 3 | 0.619 | yes | - | K | G, K | G |
 | 4.8^2 | truncated-square | 4 | 3 | 0.686 | no | - | - | - | G, M |
 

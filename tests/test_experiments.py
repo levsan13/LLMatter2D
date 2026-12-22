@@ -1,5 +1,6 @@
 """The tables in experiments/ are generated from the code and committed; keep them in sync."""
 
+import json
 import runpy
 from pathlib import Path
 
@@ -22,3 +23,16 @@ def test_candidates_table_matches_committed_version(tmp_path):
     for name in ("candidates.md", "candidates.tex"):
         generated = (tmp_path / name).read_text(encoding="utf-8")
         assert generated == (PAPER / "tables" / name).read_text(encoding="utf-8")
+
+
+def test_retrieval_and_dft_tables_match_the_stored_results():
+    def stored(name):
+        return json.loads((PAPER / "results" / name).read_text(encoding="utf-8"))
+
+    for name, script, data in (
+            ("retrieval", "scripts/table_retrieval.py", stored("retrieval_full.json")),
+            ("dft", "dft/qe.py", stored("dft_summary.json")["structures"])):
+        make = runpy.run_path(str(PAPER / script))
+        for suffix, to_text in ((".md", make["to_markdown"]), (".tex", make["to_latex"])):
+            committed = (PAPER / "tables" / (name + suffix)).read_text(encoding="utf-8")
+            assert to_text(data) == committed, name + suffix

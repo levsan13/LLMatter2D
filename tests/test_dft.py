@@ -258,7 +258,7 @@ def test_latex_table_names_candidates_by_formula_and_separates_benchmarks():
             {"name": "silicene", "kind": "benchmark", "tiling": "6^3", "rank": None,
              "gap_eV": 0.0, "gap_soc_eV": 0.0016}]
     tex = QE["to_latex"](rows)
-    assert "\nC & $3" + r"\!\cdot\!12^2$ & 5.193 & 0.00 & yes & 976 & 0 & 0.000 & - \\" in tex
+    assert "\nC & $3.12^2$ & 5.193 & 0.00 & yes & 976 & 0 & 0.000 & - \\\\" in tex
     assert tex.index("graphene") > tex.index(r"\midrule", tex.index("C &"))
     assert "& $-$1274 & $-$3 &" in tex  # typographic minus; the '-' placeholder stays
     assert r"$E_g^\mathrm{SOC}$ (meV)" in tex and "& 0.000 & 1.6 \\\\" in tex  # meV, not 0.002 eV

@@ -697,7 +697,7 @@ def to_latex(rows: list[dict]) -> str:
         gap = "metal" if r.get("metal") else _cell(r.get("gap_eV"), "{:.3f}")
         soc = _soc_meV(r)
         de = r.get("dE_ref_meV", r.get("dH_f_meV"))
-        tiling = "$" + (r.get("tiling") or "-").replace(".", r"\!\cdot\!") + "$"
+        tiling = f"${r.get('tiling') or '-'}$"
         kept = (r.get("tiling_kept") or "-").split(" ")[0]
         name = r["name"].split("_")[0] if r["kind"] == "candidate" else r["name"]
         de_cell, freq = _minus(_cell(de, "{:.0f}")), _minus(_cell(r.get("min_freq_cm"), "{:.0f}"))

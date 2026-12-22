@@ -179,8 +179,13 @@ def to_markdown(summary: dict) -> str:
 def to_latex(summary: dict) -> str:
     benches, rows = _rows(summary, LATEX_COLUMNS)
     n = len(LATEX_COLUMNS)
-    lines = [rf"\begin{{tabular}}{{ll{('r' * n) * len(benches)}}}", r"\toprule",
-             " & & " + " & ".join(rf"\multicolumn{{{n}}}{{c}}{{{b}}}" for b in benches) + r" \\",
+    # the caption gives the number of questions: with it the titles are wider than their columns
+    titles = [b.split(" (")[0] for b in benches]
+    rules = "".join(rf"\cmidrule(lr){{{3 + n * i}-{2 + n * (i + 1)}}}" for i in range(len(benches)))
+    lines = [r"\setlength{\tabcolsep}{4pt}%",
+             rf"\begin{{tabular}}{{ll{('r' * n) * len(benches)}}}", r"\toprule",
+             " & & " + " & ".join(rf"\multicolumn{{{n}}}{{c}}{{{t}}}" for t in titles) + r" \\",
+             rules,
              "Ranking & Bonus & " + " & ".join(" & ".join(LATEX_COLUMNS) for _ in benches) + r" \\",
              r"\midrule"]
     previous = None

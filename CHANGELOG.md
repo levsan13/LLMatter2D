@@ -34,6 +34,9 @@ All notable changes to LLMatter2D are listed here. The project follows
   retrieval: 32.0% instead of 30.7%). No answer with retrieval changes.
 * DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
   no result changed.
+* Figures and LaTeX tables: the tilings are written as in the text of the article (3.12^2, with
+  periods), a flat band at zero energy is given as 0 instead of +0, and the tables of retrieval and
+  of the models have wider columns with a rule under every group of columns; no number changed.
 * CITATION.cff and .zenodo.json carry the author's ORCID.
 
 ## 0.1.0 (2026-12-07)

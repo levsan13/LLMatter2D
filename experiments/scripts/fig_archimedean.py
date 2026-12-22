@@ -32,11 +32,10 @@ plt.rcParams.update({
 
 
 def vertex_symbol(name: str) -> str:
-    """'3^4.6' -> mathtext '$3^{4}\\cdot 6$'."""
+    """'3^4.6' -> '3$^{4}$.6', written as in the text of the article."""
     import re
 
-    body = re.sub(r"\^(\d+)", r"^{\1}", name).replace(".", r"\cdot ")
-    return f"${body}$"
+    return re.sub(r"\^(\d+)", r"$^{\1}$", name)
 
 
 def _title(ax, lat):
@@ -114,7 +113,7 @@ def main(out: Path) -> None:
     grid(draw_tiling, [
         Line2D([], [], marker="o", ls="", color=BLUE, label="site (sublattice A)"),
         Line2D([], [], marker="o", ls="", color=ORANGE, label="sublattice B (bipartite)"),
-        Line2D([], [], color=MUTED, lw=0.8, label="nearest-neighbour bond"),
+        Line2D([], [], color=MUTED, lw=0.8, label="nearest-neighbor bond"),
         Line2D([], [], color=INK, lw=0.6, ls="--", label="primitive cell"),
     ], out / "archimedean_tilings")
     grid(draw_bands, [

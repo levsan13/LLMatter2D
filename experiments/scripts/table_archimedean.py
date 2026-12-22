@@ -24,7 +24,7 @@ def rows() -> list[dict]:
             "z": int(lat.coordination()[0]),
             "density": lat.n_sites / lat.area,  # sites per unit area, unit bond
             "bipartite": "yes" if lat.sublattice_coloring() is not None else "no",
-            "flat": ", ".join(f"{e:+.0f}" for e in f.flat_bands) or "-",
+            "flat": ", ".join(f"{e:+.0f}" if round(e) else "0" for e in f.flat_bands) or "-",
             "dirac": ", ".join(sorted({s.split(":")[0] for s in f.linear_crossings})) or "-",
             "quadratic": ", ".join(sorted({s.split(":")[0] for s in f.quadratic_touchings}))
             or "-",
@@ -53,14 +53,11 @@ def to_latex(data: list[dict]) -> str:
         s = s.replace("G", r"$\Gamma$")
         return s
 
-    def sym(name: str) -> str:
-        return "$" + name.replace(".", r"\!\cdot\!") + "$"
-
     lines = [r"\begin{tabular}{llrrrlcccc}", r"\toprule",
              r"Tiling & Name & $N$ & $z$ & $\rho d^2$ & Bip. & Flat ($E/t$) & Linear & "
              r"Quadratic & Multifold \\", r"\midrule"]
     for r in data:
-        lines.append(f"{sym(r['tiling'])} & {r['alias']} & {r['sites']} & {r['z']} & "
+        lines.append(f"${r['tiling']}$ & {r['alias']} & {r['sites']} & {r['z']} & "
                      f"{r['density']:.3f} & {r['bipartite']} & {r['flat']} & "
                      f"{tex(r['dirac'])} & {tex(r['quadratic'])} & {tex(r['multifold'])} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]

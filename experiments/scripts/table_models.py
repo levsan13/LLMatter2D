@@ -263,12 +263,14 @@ def to_markdown(summary: dict) -> str:
 def to_latex(summary: dict) -> str:
     head = (r" & \multicolumn{2}{c}{No retrieval} & \multicolumn{6}{c}{With retrieval} & "
             r"\multicolumn{2}{c}{Citations} \\")
-    groups = (r" & & & & \multicolumn{2}{c}{Order of the elements} & "
+    groups = (r" & & & & \multicolumn{2}{c}{Element order} & "
               r"\multicolumn{3}{c}{Usual order, match by} & & \\")
     names = (r"Model & Curated & Database & Curated & database & random & string & comp. & marked "
              r"& given & precise \\")
-    lines = [r"\begin{tabular}{lrrrrrrrrrr}", r"\toprule", head,
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-9}\cmidrule(l){10-11}", groups, names, r"\midrule"]
+    # at this spacing no group title is wider than its columns, which would push the last one away
+    lines = [r"\setlength{\tabcolsep}{4pt}%", r"\begin{tabular}{lrrrrrrrrrr}", r"\toprule", head,
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-9}\cmidrule(l){10-11}", groups,
+             r"\cmidrule(lr){5-6}\cmidrule(lr){7-9}", names, r"\midrule"]
     for tag, s in summary.items():
         c = s["cells"]
         cells = [_pct(c[k]) for k in COLUMNS] + [_pct(c["usual_linked"], "cited"),

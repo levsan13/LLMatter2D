@@ -22,7 +22,7 @@ def ranked(elements: list[str]):
 
 def _features(c) -> tuple[str, str]:
     b = c.bands
-    flat = ", ".join(f"{e:+.0f}" for e in b.flat_bands) or "-"
+    flat = ", ".join(f"{e:+.0f}" if round(e) else "0" for e in b.flat_bands) or "-"
     lin = ", ".join(sorted({s.split(":")[0] for s in b.linear_crossings})) or "-"
     return flat, lin
 
@@ -41,16 +41,13 @@ def to_markdown(novel, known) -> str:
 
 
 def to_latex(novel) -> str:
-    def sym(name: str) -> str:
-        return "$" + name.replace(".", r"\!\cdot\!") + "$"
-
     lines = [r"\begin{tabular}{rllrrccr}", r"\toprule",
              r"\# & Formula & Tiling & $z$ & $d$ (\AA) & Flat ($E/t$) & Linear & Score \\",
              r"\midrule"]
     for i, c in enumerate(novel, 1):
         flat, lin = _features(c)
         lin = lin.replace("G", r"$\Gamma$")
-        lines.append(f"{i} & {c.formula} & {sym(c.lattice.name)} & "
+        lines.append(f"{i} & {c.formula} & ${c.lattice.name}$ & "
                      f"{int(c.lattice.coordination()[0])} & {c.bond_length:.2f} & {flat} & {lin} "
                      f"& {c.score:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
