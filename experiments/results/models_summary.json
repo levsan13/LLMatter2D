@@ -172,14 +172,14 @@
      "retrieved": 1.0
     },
     "usual_linked": {
-     "runs": 1,
-     "accuracy": 0.9833333333333333,
+     "runs": 2,
+     "accuracy": 0.985,
      "min": 0.9833333333333333,
-     "max": 0.9833333333333333,
-     "lenient": 0.9833333333333333,
-     "cited": 0.9233333333333333,
+     "max": 0.9866666666666667,
+     "lenient": 0.9866666666666666,
+     "cited": 0.9066666666666666,
      "citation_valid": 1.0,
-     "citation_precise": 0.9729241877256317,
+     "citation_precise": 0.9739583333333334,
      "retrieved": 1.0
     }
    },
@@ -590,14 +590,14 @@
      "retrieved": 1.0
     },
     "usual_linked": {
-     "runs": 1,
+     "runs": 2,
      "accuracy": 1.0,
      "min": 1.0,
      "max": 1.0,
      "lenient": 1.0,
      "cited": 1.0,
      "citation_valid": 1.0,
-     "citation_precise": 0.9966666666666667,
+     "citation_precise": 0.995,
      "retrieved": 1.0
     }
    },
@@ -737,19 +737,19 @@
    }
   },
   "qwen2.5-7b": {
-   "answers": 900,
+   "answers": 1200,
    "errors": {
-    "another compound": 14,
+    "another compound": 16,
     "no value": 1,
     "other": 1,
-    "other database": 3,
+    "other database": 5,
     "other value of the record": 2
    },
    "citations": {
-    "answers with a citation": 824,
-    "another record cited": 21,
-    "all of the same compound": 9,
-    "with the right value": 9,
+    "answers with a citation": 1091,
+    "another record cited": 28,
+    "all of the same compound": 13,
+    "with the right value": 13,
     "only record 2, another compound": 0
    },
    "record_not_retrieved": {
@@ -829,16 +829,16 @@
    }
   },
   "mistral-small-3.2-24b": {
-   "answers": 900,
+   "answers": 1200,
    "errors": {
     "no value": 1,
     "other database": 1
    },
    "citations": {
-    "answers with a citation": 899,
-    "another record cited": 8,
-    "all of the same compound": 8,
-    "with the right value": 7,
+    "answers with a citation": 1199,
+    "another record cited": 12,
+    "all of the same compound": 12,
+    "with the right value": 11,
     "only record 2, another compound": 0
    },
    "record_not_retrieved": {
