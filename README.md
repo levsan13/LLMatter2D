@@ -185,7 +185,10 @@ MC2D, JARVIS-2D and the seed set, the record holding the answer is ranked first 
 against 98.7% with BM25. When the formulas are written in the usual order instead of the order
 of the database (LaOBr, not BrLaO), BM25 and the default string match fall to 44-46% and the
 composition match, `KnowledgeBase(formula_match="composition")`, keeps 100%; full table in
-[experiments/tables/retrieval.md](experiments/tables/retrieval.md).
+[experiments/tables/retrieval.md](experiments/tables/retrieval.md). With `link_formula=True` the
+records of the compound are also marked in the text that the model reads. The answers of seven
+models of 4 to 27 billion parameters, with and without retrieval, are in
+[experiments/tables/models.md](experiments/tables/models.md).
 
 ## Reproducibility
 

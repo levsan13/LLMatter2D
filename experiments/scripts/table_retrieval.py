@@ -28,18 +28,19 @@ from llmatter2d.rag import KnowledgeBase
 
 PAPER = Path(__file__).parents[1]
 ROOT = PAPER.parent
-BENCHMARKS = {"database (300)": ROOT / "benchmarks" / "db_questions.jsonl",
-              "usual formulas (300)": ROOT / "benchmarks" / "db_questions_conventional.jsonl",
+BENCHMARKS = {"database order (300)": ROOT / "benchmarks" / "db_questions.jsonl",
+              "usual order (300)": ROOT / "benchmarks" / "db_questions_conventional.jsonl",
+              "random order (300)": ROOT / "benchmarks" / "db_questions_shuffled.jsonl",
               "curated (25)": ROOT / "benchmarks" / "seed_questions.jsonl"}
 KS = (1, 3, 8)
+LATEX_COLUMNS = ("R@1", "R@8", "MRR")
 LABELS = {"hashing": "hashing", "bge-small": "BGE-small"}
 BONUSES = {"none": (0.0, "string"), "string": (0.25, "string"),
            "composition": (0.25, "composition")}
 
 # The cards are telegraphic: "the" or "of" occur in a handful of them and would dominate BM25.
 # Lucene's English stop words plus the question words of the benchmarks.
-STOP_WORDS = frozenset("""a an and are as at be but by for if in into is it no not of on or such
-    that the their then there these they this to was will with what which how does do""".split())
+STOP_WORDS = frozenset(["a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is", "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then", "there", "these", "they", "this", "to", "was", "will", "with", "what", "which", "how", "does", "do"])
 
 
 class BM25:
@@ -151,19 +152,19 @@ def evaluate(paths: dict[str, Path]) -> tuple[dict, list[dict]]:
     return {"n_records": len(first), "averages": table, "mcnemar_first_record": tests}, detail
 
 
-def _rows(summary: dict) -> tuple[list[str], list[tuple[str, str, list[float]]]]:
+def _rows(summary: dict, cols: tuple[str, ...]
+          ) -> tuple[list[str], list[tuple[str, str, list[float]]]]:
     by_method: dict[tuple[str, str], dict[str, dict]] = {}
     for a in summary["averages"]:
         by_method.setdefault((a["ranking"], a["bonus"]), {})[a["benchmark"]] = a
     benches = list(dict.fromkeys(a["benchmark"] for a in summary["averages"]))
-    cols = [f"R@{k}" for k in KS] + ["MRR"]
     return benches, [(r, s, [m[b][c] for b in benches for c in cols])
                      for (r, s), m in by_method.items()]
 
 
 def to_markdown(summary: dict) -> str:
-    benches, rows = _rows(summary)
-    cols = [f"R@{k}" for k in KS] + [f"MRR@{KS[-1]}"]
+    cols = (*(f"R@{k}" for k in KS), "MRR")
+    benches, rows = _rows(summary, cols)
     head = ["Ranking", "Bonus"] + [f"{b} {c}" for b in benches for c in cols]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     lines += [f"| {r} | {s} | " + " | ".join(f"{c:.3f}" for c in cells) + " |"
@@ -176,12 +177,11 @@ def to_markdown(summary: dict) -> str:
 
 
 def to_latex(summary: dict) -> str:
-    benches, rows = _rows(summary)
-    n = len(KS) + 1
+    benches, rows = _rows(summary, LATEX_COLUMNS)
+    n = len(LATEX_COLUMNS)
     lines = [rf"\begin{{tabular}}{{ll{('r' * n) * len(benches)}}}", r"\toprule",
              " & & " + " & ".join(rf"\multicolumn{{{n}}}{{c}}{{{b}}}" for b in benches) + r" \\",
-             "Ranking & Bonus & " + " & ".join(
-                 " & ".join([f"R@{k}" for k in KS] + ["MRR"]) for _ in benches) + r" \\",
+             "Ranking & Bonus & " + " & ".join(" & ".join(LATEX_COLUMNS) for _ in benches) + r" \\",
              r"\midrule"]
     previous = None
     for r, s, cells in rows:

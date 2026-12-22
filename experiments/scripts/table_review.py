@@ -18,8 +18,9 @@ from pathlib import Path
 EXPERIMENTS = Path(__file__).parents[1]
 RESULTS = EXPERIMENTS / "results"
 TABLES = EXPERIMENTS / "tables"
-MODELS = {"llama-3.1-8b": "Llama-3.1-8B", "gemma-3-12b": "Gemma-3-12B",
-          "gpt-oss-20b": "gpt-oss-20b"}
+MODELS = {"gemma-3-4b": "Gemma-3-4B", "qwen2.5-7b": "Qwen2.5-7B", "llama-3.1-8b": "Llama-3.1-8B",
+          "gemma-3-12b": "Gemma-3-12B", "gpt-oss-20b": "gpt-oss-20b",
+          "mistral-small-3.2-24b": "Mistral-Small-3.2-24B", "gemma-3-27b": "Gemma-3-27B"}
 
 
 def load_reviews(results: Path = RESULTS) -> dict[str, list[dict]]:

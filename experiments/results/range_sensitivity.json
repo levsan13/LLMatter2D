@@ -1,0 +1,104 @@
+{
+ "curated": {
+  "gemma-3-4b": {
+   "bound with the unit": 17.3,
+   "lower bound": 18.7,
+   "midpoint": 18.7,
+   "whole range": 20.0,
+   "starts with a range": 61.3
+  },
+  "qwen2.5-7b": {
+   "bound with the unit": 36.0,
+   "lower bound": 36.0,
+   "midpoint": 36.0,
+   "whole range": 36.0,
+   "starts with a range": 12.0
+  },
+  "llama-3.1-8b": {
+   "bound with the unit": 54.7,
+   "lower bound": 61.3,
+   "midpoint": 56.0,
+   "whole range": 61.3,
+   "starts with a range": 25.3
+  },
+  "gemma-3-12b": {
+   "bound with the unit": 30.7,
+   "lower bound": 29.3,
+   "midpoint": 33.3,
+   "whole range": 42.7,
+   "starts with a range": 58.7
+  },
+  "gpt-oss-20b": {
+   "bound with the unit": 90.7,
+   "lower bound": 92.0,
+   "midpoint": 92.0,
+   "whole range": 93.3,
+   "starts with a range": 20.0
+  },
+  "mistral-small-3.2-24b": {
+   "bound with the unit": 72.0,
+   "lower bound": 72.0,
+   "midpoint": 76.0,
+   "whole range": 76.0,
+   "starts with a range": 8.0
+  },
+  "gemma-3-27b": {
+   "bound with the unit": 36.0,
+   "lower bound": 48.0,
+   "midpoint": 48.0,
+   "whole range": 60.0,
+   "starts with a range": 60.0
+  }
+ },
+ "database": {
+  "gemma-3-4b": {
+   "bound with the unit": 6.7,
+   "lower bound": 7.0,
+   "midpoint": 7.7,
+   "whole range": 8.0,
+   "starts with a range": 12.0
+  },
+  "qwen2.5-7b": {
+   "bound with the unit": 3.3,
+   "lower bound": 3.3,
+   "midpoint": 3.3,
+   "whole range": 3.3,
+   "starts with a range": 0
+  },
+  "llama-3.1-8b": {
+   "bound with the unit": 0.7,
+   "lower bound": 0.7,
+   "midpoint": 0.7,
+   "whole range": 0.7,
+   "starts with a range": 0.7
+  },
+  "gemma-3-12b": {
+   "bound with the unit": 4.3,
+   "lower bound": 4.0,
+   "midpoint": 4.3,
+   "whole range": 6.0,
+   "starts with a range": 23.0
+  },
+  "gpt-oss-20b": {
+   "bound with the unit": 7.0,
+   "lower bound": 7.0,
+   "midpoint": 7.0,
+   "whole range": 7.0,
+   "starts with a range": 0
+  },
+  "mistral-small-3.2-24b": {
+   "bound with the unit": 9.7,
+   "lower bound": 9.7,
+   "midpoint": 9.7,
+   "whole range": 9.7,
+   "starts with a range": 0
+  },
+  "gemma-3-27b": {
+   "bound with the unit": 7.3,
+   "lower bound": 7.3,
+   "midpoint": 7.3,
+   "whole range": 7.3,
+   "starts with a range": 0
+  }
+ }
+}

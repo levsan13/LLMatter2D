@@ -1,7 +1,7 @@
 # DFT validation of the Archimedean candidates (Quantum ESPRESSO)
 
 This directory prepares and analyses the first-principles checks of the candidates in
-Table II: relaxation, phonons, energy above the elemental reference and band structures with
+Table III: relaxation, phonons, energy above the elemental reference and band structures with
 and without spin-orbit coupling. The calculations run on a Linux workstation with Quantum
 ESPRESSO; everything else is Python.
 
@@ -9,7 +9,7 @@ ESPRESSO; everything else is Python.
 
 | Set | Structures | Purpose |
 |---|---|---|
-| Candidates | the 12 highest-ranked new candidates of Table II (B, C, Si, Ge, Sn kagome; B, C, N, Si, Ge, Sn on 3.12^2; B on the snub square) | the validation itself |
+| Candidates | the 12 highest-ranked new candidates of Table III (B, C, Si, Ge, Sn kagome; B, C, N, Si, Ge, Sn on 3.12^2; B on the snub square) | the validation itself |
 | Benchmarks | graphene, silicene, germanene, stanene, hBN | the workflow must reproduce known lattice constants, buckling and SOC gaps |
 | References | diamond C, Si, Ge and alpha-Sn, N2 molecule, alpha-B12 (Materials Project mp-160, `references/`) | energy above the elemental ground state |
 
@@ -59,7 +59,7 @@ build of QE use one MPI rank per GPU.
   tiling survives the relaxation, energy above the elemental reference, lowest phonon
   frequency (below -20 cm^-1 counts as unstable), band gap with and without SOC and flat
   bands within 3 eV of the Fermi level, to compare with the tight-binding features of
-  Table I.
+  Table II.
 
 When the jobs are split between machines, copy each machine's `dft_summary.json` and join
 them with

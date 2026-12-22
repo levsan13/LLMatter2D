@@ -3,7 +3,7 @@
     python experiments/scripts/review_candidates.py --llm lmstudio:google/gemma-3-12b \
         --tag gemma-3-12b --run 1
 
-The twelve highest-ranked new candidates of Table II (same ranking as table_candidates.py) are
+The twelve highest-ranked new candidates of Table III (same ranking as table_candidates.py) are
 given to the model with the records retrieved from the knowledge base, as in `llmatter2d
 predict`. The model ranks and discusses them and ends with one verdict per candidate:
 plausible or implausible as a free-standing monolayer that keeps its tiling and is
@@ -46,7 +46,7 @@ VERDICT = re.compile(r"VERDICT\W*C\s*(\d+)\b\W*(implausible|plausible)\b", re.IG
 
 
 def shortlist(top: int = 12):
-    """The candidates of Table II, ranked exactly as table_candidates.py ranks them."""
+    """The candidates of Table III, ranked exactly as table_candidates.py ranks them."""
     import runpy
 
     table = runpy.run_path(str(EXPERIMENTS / "scripts" / "table_candidates.py"))

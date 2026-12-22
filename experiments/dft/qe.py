@@ -6,7 +6,7 @@
 
 setup
     Writes experiments/dft/runs/<job>/ for
-    * the top-ranked new candidates of Table II (same ranking as
+    * the top-ranked new candidates of Table III (same ranking as
       experiments/scripts/table_candidates.py),
     * five benchmarks with known answers (graphene, silicene, germanene, stanene, hBN),
     * the elemental references for the energetics (diamond C, Si, Ge, alpha-Sn, N2,

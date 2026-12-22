@@ -1,0 +1,829 @@
+{
+ "models": {
+  "gemma-3-4b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 3,
+     "accuracy": 0.17333333333333334,
+     "min": 0.16,
+     "max": 0.2,
+     "lenient": 0.24000000000000002,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.06666666666666667,
+     "min": 0.06666666666666667,
+     "max": 0.06666666666666667,
+     "lenient": 0.11666666666666667,
+     "declined": 0.02
+    },
+    "rag_curated": {
+     "runs": 3,
+     "accuracy": 0.96,
+     "min": 0.96,
+     "max": 0.96,
+     "lenient": 0.96,
+     "cited": 0.88,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8611111111111112,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 1,
+     "accuracy": 0.9833333333333333,
+     "min": 0.9833333333333333,
+     "max": 0.9833333333333333,
+     "lenient": 0.9833333333333333,
+     "cited": 0.9666666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 0.803448275862069,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 1,
+     "accuracy": 0.9566666666666667,
+     "min": 0.9566666666666667,
+     "max": 0.9566666666666667,
+     "lenient": 0.9566666666666667,
+     "cited": 0.97,
+     "citation_valid": 1.0,
+     "citation_precise": 0.7663230240549829,
+     "retrieved": 1.0
+    },
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.49,
+     "min": 0.49,
+     "max": 0.49,
+     "lenient": 0.49,
+     "cited": 0.5466666666666666,
+     "citation_valid": 1.0,
+     "citation_precise": 0.5884146341463414,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 0.95,
+     "min": 0.95,
+     "max": 0.95,
+     "lenient": 0.95,
+     "cited": 0.97,
+     "citation_valid": 1.0,
+     "citation_precise": 0.7646048109965635,
+     "retrieved": 1.0
+    },
+    "usual_linked": {
+     "runs": 2,
+     "accuracy": 0.9633333333333334,
+     "min": 0.9633333333333334,
+     "max": 0.9633333333333334,
+     "lenient": 0.9633333333333334,
+     "cited": 0.9766666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 0.7508532423208191,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 1,
+     "only_second": 139,
+     "p": 2.023250774730744e-40
+    },
+    "composition vs composition_linked": {
+     "only_first": 0,
+     "only_second": 4,
+     "p": 0.125
+    }
+   }
+  },
+  "qwen2.5-7b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 1,
+     "accuracy": 0.36,
+     "min": 0.36,
+     "max": 0.36,
+     "lenient": 0.4,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.03333333333333333,
+     "min": 0.03333333333333333,
+     "max": 0.03333333333333333,
+     "lenient": 0.03333333333333333,
+     "declined": 0.0033333333333333335
+    },
+    "rag_curated": {
+     "runs": 1,
+     "accuracy": 0.92,
+     "min": 0.92,
+     "max": 0.92,
+     "lenient": 0.92,
+     "cited": 0.88,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9318181818181818,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 1,
+     "accuracy": 0.99,
+     "min": 0.99,
+     "max": 0.99,
+     "lenient": 0.99,
+     "cited": 0.9433333333333334,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9929328621908127,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 1,
+     "accuracy": 0.9566666666666667,
+     "min": 0.9566666666666667,
+     "max": 0.9566666666666667,
+     "lenient": 0.9633333333333334,
+     "cited": 0.88,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9659090909090909,
+     "retrieved": 1.0
+    },
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.5,
+     "min": 0.5,
+     "max": 0.5,
+     "lenient": 0.5033333333333333,
+     "cited": 0.74,
+     "citation_valid": 1.0,
+     "citation_precise": 0.5855855855855856,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 0.96,
+     "min": 0.96,
+     "max": 0.96,
+     "lenient": 0.96,
+     "cited": 0.9133333333333333,
+     "citation_valid": 0.9963503649635036,
+     "citation_precise": 0.9562043795620438,
+     "retrieved": 1.0
+    },
+    "usual_linked": {
+     "runs": 1,
+     "accuracy": 0.9833333333333333,
+     "min": 0.9833333333333333,
+     "max": 0.9833333333333333,
+     "lenient": 0.9833333333333333,
+     "cited": 0.9233333333333333,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9729241877256317,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 1,
+     "only_second": 139,
+     "p": 2.023250774730744e-40
+    },
+    "composition vs composition_linked": {
+     "only_first": 1,
+     "only_second": 8,
+     "p": 0.0390625
+    }
+   }
+  },
+  "llama-3.1-8b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 3,
+     "accuracy": 0.5466666666666666,
+     "min": 0.48,
+     "max": 0.64,
+     "lenient": 0.5733333333333334,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.006666666666666667,
+     "min": 0.006666666666666667,
+     "max": 0.006666666666666667,
+     "lenient": 0.006666666666666667,
+     "declined": 0.98
+    },
+    "rag_curated": {
+     "runs": 3,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 0.8133333333333334,
+     "citation_valid": 1.0,
+     "citation_precise": 1.0,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 2,
+     "accuracy": 0.9966666666666666,
+     "min": 0.9933333333333333,
+     "max": 1.0,
+     "lenient": 0.9983333333333333,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9963888888888889,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 2,
+     "accuracy": 0.98,
+     "min": 0.9733333333333334,
+     "max": 0.9866666666666667,
+     "lenient": 0.985,
+     "cited": 0.9566666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9552845528455285,
+     "retrieved": 1.0
+    },
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.4866666666666667,
+     "min": 0.4866666666666667,
+     "max": 0.4866666666666667,
+     "lenient": 0.5,
+     "cited": 0.5133333333333333,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8896103896103896,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 0.9633333333333334,
+     "min": 0.9633333333333334,
+     "max": 0.9633333333333334,
+     "lenient": 0.9633333333333334,
+     "cited": 0.91,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9462759462759462,
+     "retrieved": 1.0
+    },
+    "usual_linked": {
+     "runs": 2,
+     "accuracy": 0.9916666666666667,
+     "min": 0.99,
+     "max": 0.9933333333333333,
+     "lenient": 0.9916666666666667,
+     "cited": 0.9716666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9671240708976558,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 0,
+     "only_second": 143,
+     "p": 1.793662034335766e-43
+    },
+    "composition vs composition_linked": {
+     "only_first": 0,
+     "only_second": 9,
+     "p": 0.00390625
+    }
+   },
+   "no_retrieval_usual_order": {
+    "runs": 1,
+    "accuracy": 0.02,
+    "min": 0.02,
+    "max": 0.02,
+    "lenient": 0.02666666666666667,
+    "declined": 0.5966666666666667,
+    "vs_database_order": {
+     "only_first": 2,
+     "only_second": 6,
+     "p": 0.2890625
+    }
+   }
+  },
+  "gemma-3-12b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 3,
+     "accuracy": 0.3066666666666667,
+     "min": 0.28,
+     "max": 0.36,
+     "lenient": 0.56,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.043333333333333335,
+     "min": 0.043333333333333335,
+     "max": 0.043333333333333335,
+     "lenient": 0.12,
+     "declined": 0.02666666666666667
+    },
+    "rag_curated": {
+     "runs": 3,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.962,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 2,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9688888888888889,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 2,
+     "accuracy": 0.9716666666666667,
+     "min": 0.97,
+     "max": 0.9733333333333334,
+     "lenient": 0.9883333333333333,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8909722222222223,
+     "retrieved": 1.0
+    },
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.49666666666666665,
+     "min": 0.49666666666666665,
+     "max": 0.49666666666666665,
+     "lenient": 0.49666666666666665,
+     "cited": 0.5233333333333333,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8397027600849257,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 0.96,
+     "min": 0.96,
+     "max": 0.96,
+     "lenient": 0.9633333333333334,
+     "cited": 0.9833333333333333,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8992937853107345,
+     "retrieved": 1.0
+    },
+    "usual_linked": {
+     "runs": 2,
+     "accuracy": 0.9883333333333333,
+     "min": 0.9866666666666667,
+     "max": 0.99,
+     "lenient": 0.9916666666666667,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9338888888888889,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 0,
+     "only_second": 139,
+     "p": 2.8698592549372254e-42
+    },
+    "composition vs composition_linked": {
+     "only_first": 0,
+     "only_second": 8,
+     "p": 0.0078125
+    }
+   }
+  },
+  "gpt-oss-20b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 3,
+     "accuracy": 0.9066666666666666,
+     "min": 0.88,
+     "max": 0.96,
+     "lenient": 0.9466666666666667,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.07,
+     "min": 0.07,
+     "max": 0.07,
+     "lenient": 0.07,
+     "declined": 0
+    },
+    "rag_curated": {
+     "runs": 3,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 0.96,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9803240740740741,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 2,
+     "accuracy": 0.9966666666666666,
+     "min": 0.9933333333333333,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 0.9466666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 1.0,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 2,
+     "accuracy": 0.9733333333333334,
+     "min": 0.9633333333333334,
+     "max": 0.9833333333333333,
+     "lenient": 0.9733333333333334,
+     "cited": 0.8933333333333333,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9990671641791045,
+     "retrieved": 1.0
+    },
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.48333333333333334,
+     "min": 0.48333333333333334,
+     "max": 0.48333333333333334,
+     "lenient": 0.48333333333333334,
+     "cited": 0.45,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9333333333333333,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 0.7366666666666667,
+     "min": 0.7366666666666667,
+     "max": 0.7366666666666667,
+     "lenient": 0.7366666666666667,
+     "cited": 0.64,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9609375,
+     "retrieved": 1.0
+    },
+    "usual_linked": {
+     "runs": 2,
+     "accuracy": 0.9650000000000001,
+     "min": 0.9633333333333334,
+     "max": 0.9666666666666667,
+     "lenient": 0.9650000000000001,
+     "cited": 0.88,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9971590909090909,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 0,
+     "only_second": 76,
+     "p": 2.6469779601696886e-23
+    },
+    "composition vs composition_linked": {
+     "only_first": 1,
+     "only_second": 70,
+     "p": 6.098637220230962e-20
+    }
+   },
+   "no_retrieval_usual_order": {
+    "runs": 1,
+    "accuracy": 0.06333333333333334,
+    "min": 0.06333333333333334,
+    "max": 0.06333333333333334,
+    "lenient": 0.06333333333333334,
+    "declined": 0,
+    "vs_database_order": {
+     "only_first": 13,
+     "only_second": 11,
+     "p": 0.8388197422027588
+    }
+   }
+  },
+  "mistral-small-3.2-24b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 1,
+     "accuracy": 0.72,
+     "min": 0.72,
+     "max": 0.72,
+     "lenient": 0.72,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.09666666666666666,
+     "min": 0.09666666666666666,
+     "max": 0.09666666666666666,
+     "lenient": 0.09666666666666666,
+     "declined": 0
+    },
+    "rag_curated": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.938,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 1.0,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 1,
+     "accuracy": 0.9933333333333333,
+     "min": 0.9933333333333333,
+     "max": 0.9933333333333333,
+     "lenient": 0.9933333333333333,
+     "cited": 0.9966666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9882943143812709,
+     "retrieved": 1.0
+    },
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.48333333333333334,
+     "min": 0.48333333333333334,
+     "max": 0.48333333333333334,
+     "lenient": 0.48333333333333334,
+     "cited": 0.5133333333333333,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8961038961038961,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9983333333333333,
+     "retrieved": 1.0
+    },
+    "usual_linked": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9966666666666667,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 0,
+     "only_second": 155,
+     "p": 4.3790577010150533e-47
+    },
+    "composition vs composition_linked": {
+     "only_first": 0,
+     "only_second": 0,
+     "p": 1.0
+    }
+   }
+  },
+  "gemma-3-27b": {
+   "cells": {
+    "closed_curated": {
+     "runs": 1,
+     "accuracy": 0.36,
+     "min": 0.36,
+     "max": 0.36,
+     "lenient": 0.6,
+     "declined": 0
+    },
+    "closed_database": {
+     "runs": 1,
+     "accuracy": 0.07333333333333333,
+     "min": 0.07333333333333333,
+     "max": 0.07333333333333333,
+     "lenient": 0.11333333333333333,
+     "declined": 0.01
+    },
+    "rag_curated": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.804,
+     "retrieved": 1.0
+    },
+    "rag_database": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9175,
+     "retrieved": 1.0
+    },
+    "rag_random": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.8941666666666667,
+     "retrieved": 1.0
+    },
+    "usual_string": null,
+    "usual_composition": null,
+    "usual_linked": {
+     "runs": 1,
+     "accuracy": 1.0,
+     "min": 1.0,
+     "max": 1.0,
+     "lenient": 1.0,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9111111111111111,
+     "retrieved": 1.0
+    }
+   },
+   "mcnemar_usual_order": {}
+  }
+ },
+ "errors": {
+  "gemma-3-4b": {
+   "answers": 1200,
+   "errors": {
+    "other database": 35,
+    "other value of the record": 5
+   },
+   "citations": {
+    "answers with a citation": 1167,
+    "another record cited": 277,
+    "all of the same compound": 226,
+    "with the right value": 238,
+    "only record 2, another compound": 51
+   },
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 135,
+    "correct": 12,
+    "wrong, says it is missing": 2,
+    "wrong, no warning": 13
+   }
+  },
+  "qwen2.5-7b": {
+   "answers": 900,
+   "errors": {
+    "another compound": 14,
+    "no value": 1,
+    "other": 1,
+    "other database": 3,
+    "other value of the record": 2
+   },
+   "citations": {
+    "answers with a citation": 824,
+    "another record cited": 21,
+    "all of the same compound": 9,
+    "with the right value": 9,
+    "only record 2, another compound": 0
+   },
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 46,
+    "correct": 17,
+    "wrong, says it is missing": 94,
+    "wrong, no warning": 5
+   }
+  },
+  "llama-3.1-8b": {
+   "answers": 1800,
+   "errors": {
+    "no value": 4,
+    "other": 4,
+    "other database": 9,
+    "other value of the record": 2
+   },
+   "citations": {
+    "answers with a citation": 1757,
+    "another record cited": 55,
+    "all of the same compound": 54,
+    "with the right value": 47,
+    "only record 2, another compound": 0
+   },
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 132,
+    "correct": 10,
+    "wrong, says it is missing": 17,
+    "wrong, no warning": 3
+   }
+  },
+  "gemma-3-12b": {
+   "answers": 1800,
+   "errors": {
+    "other database": 24
+   },
+   "citations": {
+    "answers with a citation": 1800,
+    "another record cited": 232,
+    "all of the same compound": 228,
+    "with the right value": 210,
+    "only record 2, another compound": 0
+   },
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 144,
+    "correct": 12,
+    "wrong, says it is missing": 2,
+    "wrong, no warning": 4
+   }
+  },
+  "gpt-oss-20b": {
+   "answers": 1800,
+   "errors": {
+    "no value": 37,
+    "other value of the record": 2
+   },
+   "citations": {
+    "answers with a citation": 1632,
+    "another record cited": 3,
+    "all of the same compound": 3,
+    "with the right value": 3,
+    "only record 2, another compound": 0
+   },
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 150,
+    "correct": 8,
+    "wrong, says it is missing": 4,
+    "wrong, no warning": 0
+   }
+  },
+  "mistral-small-3.2-24b": {
+   "answers": 900,
+   "errors": {
+    "no value": 1,
+    "other database": 1
+   },
+   "citations": {
+    "answers with a citation": 899,
+    "another record cited": 8,
+    "all of the same compound": 8,
+    "with the right value": 7,
+    "only record 2, another compound": 0
+   },
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 148,
+    "correct": 7,
+    "wrong, says it is missing": 7,
+    "wrong, no warning": 0
+   }
+  },
+  "gemma-3-27b": {
+   "answers": 900,
+   "errors": {},
+   "citations": {
+    "answers with a citation": 900,
+    "another record cited": 158,
+    "all of the same compound": 152,
+    "with the right value": 158,
+    "only record 2, another compound": 0
+   },
+   "record_not_retrieved": null
+  }
+ }
+}

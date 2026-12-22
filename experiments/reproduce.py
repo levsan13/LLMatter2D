@@ -85,8 +85,7 @@ def run_answers(llm: str, kb: Path, k: str, limit: str | None, tag: str | None,
         if limit:
             args += ["--limit", limit]
         run(*args)
-    if match == "string":
-        run(str(PAPER / "scripts" / "table_answers.py"))
+    run(str(PAPER / "scripts" / ("table_answers.py" if match == "string" else "table_models.py")))
 
 
 def main() -> None:
@@ -120,6 +119,8 @@ def main() -> None:
     run(str(PAPER / "scripts" / "table_archimedean.py"))
     run(str(PAPER / "scripts" / "table_candidates.py"))
     run(str(PAPER / "scripts" / "table_review.py"))  # stored verdicts vs results/dft_summary.json
+    run(str(PAPER / "scripts" / "table_models.py"))  # stored answers of all models
+    run(str(PAPER / "scripts" / "range_sensitivity.py"))  # the same answers, ranges graded in four ways
     if a.data:
         build_data()
     if a.llm:

@@ -2,7 +2,7 @@
  "n_records": 3799,
  "averages": [
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "BM25",
    "bonus": "none",
    "R@1": 0.9866666666666667,
@@ -11,7 +11,7 @@
    "MRR": 0.9933333333333333
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "BM25 + BGE-small",
    "bonus": "none",
    "R@1": 0.9833333333333333,
@@ -20,7 +20,7 @@
    "MRR": 0.9902777777777779
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "hashing",
    "bonus": "none",
    "R@1": 0.25333333333333335,
@@ -29,7 +29,7 @@
    "MRR": 0.3391547619047619
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "hashing",
    "bonus": "string",
    "R@1": 1.0,
@@ -38,7 +38,7 @@
    "MRR": 1.0
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "hashing",
    "bonus": "composition",
    "R@1": 1.0,
@@ -47,7 +47,7 @@
    "MRR": 1.0
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "BGE-small",
    "bonus": "none",
    "R@1": 0.74,
@@ -56,7 +56,7 @@
    "MRR": 0.8126468253968253
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "BGE-small",
    "bonus": "string",
    "R@1": 0.9966666666666667,
@@ -65,7 +65,7 @@
    "MRR": 0.9983333333333333
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "ranking": "BGE-small",
    "bonus": "composition",
    "R@1": 0.9966666666666667,
@@ -74,7 +74,7 @@
    "MRR": 0.9983333333333333
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "BM25",
    "bonus": "none",
    "R@1": 0.44333333333333336,
@@ -83,7 +83,7 @@
    "MRR": 0.4504166666666667
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "BM25 + BGE-small",
    "bonus": "none",
    "R@1": 0.48,
@@ -92,7 +92,7 @@
    "MRR": 0.5004285714285714
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "hashing",
    "bonus": "none",
    "R@1": 0.15666666666666668,
@@ -101,7 +101,7 @@
    "MRR": 0.2041825396825397
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "hashing",
    "bonus": "string",
    "R@1": 0.45666666666666667,
@@ -110,7 +110,7 @@
    "MRR": 0.4583333333333333
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "hashing",
    "bonus": "composition",
    "R@1": 1.0,
@@ -119,7 +119,7 @@
    "MRR": 1.0
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "BGE-small",
    "bonus": "none",
    "R@1": 0.45666666666666667,
@@ -128,7 +128,7 @@
    "MRR": 0.5378412698412698
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "BGE-small",
    "bonus": "string",
    "R@1": 0.5533333333333333,
@@ -137,13 +137,85 @@
    "MRR": 0.6083134920634921
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "ranking": "BGE-small",
    "bonus": "composition",
    "R@1": 0.9933333333333333,
    "R@3": 1.0,
    "R@8": 1.0,
    "MRR": 0.9966666666666667
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "BM25",
+   "bonus": "none",
+   "R@1": 0.24,
+   "R@3": 0.25,
+   "R@8": 0.25,
+   "MRR": 0.245
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "BM25 + BGE-small",
+   "bonus": "none",
+   "R@1": 0.2833333333333333,
+   "R@3": 0.3233333333333333,
+   "R@8": 0.4033333333333333,
+   "MRR": 0.3147222222222222
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "hashing",
+   "bonus": "none",
+   "R@1": 0.06,
+   "R@3": 0.09,
+   "R@8": 0.14666666666666667,
+   "MRR": 0.08417460317460318
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "hashing",
+   "bonus": "string",
+   "R@1": 0.25666666666666665,
+   "R@3": 0.25666666666666665,
+   "R@8": 0.2633333333333333,
+   "MRR": 0.25775000000000003
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "hashing",
+   "bonus": "composition",
+   "R@1": 0.9766666666666667,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.9883333333333333
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "BGE-small",
+   "bonus": "none",
+   "R@1": 0.2966666666666667,
+   "R@3": 0.42,
+   "R@8": 0.53,
+   "MRR": 0.3736626984126984
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "BGE-small",
+   "bonus": "string",
+   "R@1": 0.36333333333333334,
+   "R@3": 0.45,
+   "R@8": 0.54,
+   "MRR": 0.41850000000000004
+  },
+  {
+   "benchmark": "random order (300)",
+   "ranking": "BGE-small",
+   "bonus": "composition",
+   "R@1": 0.96,
+   "R@3": 1.0,
+   "R@8": 1.0,
+   "MRR": 0.98
   },
   {
    "benchmark": "curated (25)",
@@ -220,7 +292,7 @@
  ],
  "mcnemar_first_record": [
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -234,7 +306,7 @@
    "p": 0.125
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -248,7 +320,7 @@
    "p": 0.0625
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -262,7 +334,7 @@
    "p": 7.418412301374843e-68
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -276,7 +348,7 @@
    "p": 1.0
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -290,7 +362,7 @@
    "p": 6.617444900424222e-24
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -304,7 +376,7 @@
    "p": 1.0
   },
   {
-   "benchmark": "database (300)",
+   "benchmark": "database order (300)",
    "first": [
     "hashing",
     "string"
@@ -318,7 +390,7 @@
    "p": 1.0
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -332,7 +404,7 @@
    "p": 0.125
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -346,7 +418,7 @@
    "p": 0.0654296875
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -360,7 +432,7 @@
    "p": 3.75624008630037e-26
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -374,7 +446,7 @@
    "p": 1.7105694144590052e-49
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -388,7 +460,7 @@
    "p": 1.0
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -402,7 +474,7 @@
    "p": 2.9802322387695312e-08
   },
   {
-   "benchmark": "usual formulas (300)",
+   "benchmark": "usual order (300)",
    "first": [
     "hashing",
     "string"
@@ -414,6 +486,104 @@
    "only_first": 1,
    "only_second": 162,
    "p": 2.8053338397127686e-47
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25",
+    "none"
+   ],
+   "only_first": 5,
+   "only_second": 0,
+   "p": 0.0625
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BM25 + BGE-small",
+    "none"
+   ],
+   "only_first": 3,
+   "only_second": 11,
+   "p": 0.057373046875
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "none"
+   ],
+   "only_first": 59,
+   "only_second": 0,
+   "p": 3.469446951953614e-18
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "hashing",
+    "composition"
+   ],
+   "only_first": 0,
+   "only_second": 216,
+   "p": 1.8991135491519597e-65
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "none"
+   ],
+   "only_first": 24,
+   "only_second": 36,
+   "p": 0.1550019040032606
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "string"
+   ],
+   "only_first": 2,
+   "only_second": 34,
+   "p": 1.941225491464138e-08
+  },
+  {
+   "benchmark": "random order (300)",
+   "first": [
+    "hashing",
+    "string"
+   ],
+   "second": [
+    "BGE-small",
+    "composition"
+   ],
+   "only_first": 0,
+   "only_second": 211,
+   "p": 6.077163357286271e-64
   },
   {
    "benchmark": "curated (25)",

@@ -8,10 +8,23 @@ All notable changes to LLMatter2D are listed here. The project follows
 * Retrieval can match the formula in a question by composition, `KnowledgeBase(formula_match=
   "composition")`: MC2D lists BrLaO, people write LaOBr. The default stays the string match that
   produced the published answers; the 2025 stored record lists are unchanged.
+* `KnowledgeBase(link_formula=True)` marks the records with the composition asked for in the text
+  that the model reads (`P2S6Sn (same composition as SnS6P2)`), because models do not always
+  recognize a compound written in another order. `llmatter2d benchmark` and
+  `experiments/reproduce.py` take `--formula-match` and `--link-formula`.
+* Answers of seven models of 4 to 27 billion parameters with the formulas in the order of the
+  database, in the usual order and in a random order (`benchmarks/db_questions_shuffled.jsonl`),
+  and a comparison of the three ways of matching a formula: `experiments/scripts/table_models.py`,
+  `experiments/tables/models.*`, `experiments/results/{string,composition,composition_linked}/`
+  and `experiments/results/models_summary.json`.
 * Retrieval table: BM25 and the reciprocal rank fusion of BM25 and BGE-small as baselines, a copy
   of the 300 database questions with formulas in IUPAC order
-  (`benchmarks/db_questions_conventional.jsonl`), exact McNemar tests, and the rank of the relevant
-  records for every question (`experiments/results/retrieval_ranks.jsonl`).
+  (`benchmarks/db_questions_conventional.jsonl`) and another in random order, exact McNemar tests,
+  and the rank of the relevant records for every question
+  (`experiments/results/retrieval_ranks.jsonl`).
+* `experiments/scripts/range_sensitivity.py`: the closed-book accuracies when an answer that starts
+  with a range (`20-40 meV`) is graded on the lower bound, the midpoint or the whole range instead
+  of the bound that carries the unit.
 * DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
   no result changed.
 * CITATION.cff and .zenodo.json carry the author's ORCID.

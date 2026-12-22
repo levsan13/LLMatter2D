@@ -18,13 +18,15 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 |---|---|---|---|
 | Fig. 2 | The 11 Archimedean tilings, primitive cells and bipartite sublattices | `scripts/fig_archimedean.py` | `figures/archimedean_tilings.{pdf,png}` |
 | Fig. 3 | Nearest-neighbour tight-binding bands of the 11 tilings (flat bands highlighted) | `scripts/fig_archimedean.py` | `figures/archimedean_bands.{pdf,png}` |
-| Table I | Sites per cell, coordination, site density, bipartiteness, flat bands, band touchings | `scripts/table_archimedean.py` | `tables/archimedean.{md,tex}` |
-| Table II | Highest-ranked new Archimedean candidates (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
-| Retrieval table | Retrieval on the 3799-record knowledge base: embedders x bonus for the material named in the question, against BM25 and rank fusion | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json`, `results/retrieval_ranks.jsonl` (every question) |
-| Table IV | Answer accuracy and citation quality, RAG vs closed-book, per pre-trained model | `reproduce.py --llm <spec>`, then `scripts/table_answers.py` | `tables/answers.{md,tex}`, `results/answers_*.jsonl`, `results/answers_summary.json` |
-| DFT table | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table II candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze` and `merge`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary*.json` |
-| Review table | Verdicts of the three models on the Table II candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
-| Sec. III D | Citing record ids vs record numbers (Llama-3.1-8B, 50 database questions) | `llmatter2d benchmark --citation-style id/number --limit 50` | `results/quick/*_idcite.*`, `results/quick/*_numcite.*` |
+| Table II | Sites per cell, coordination, site density, bipartiteness, flat bands, band touchings | `scripts/table_archimedean.py` | `tables/archimedean.{md,tex}` |
+| Table III | Highest-ranked new Archimedean candidates (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
+| Table V | Retrieval on the 3799-record knowledge base: embedders x bonus for the material named in the question, against BM25 and rank fusion | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json`, `results/retrieval_ranks.jsonl` (every question) |
+| Table VI | Answers of the seven models without and with retrieval, formulas in three orders, three ways of matching them | `reproduce.py --answers-only --llm <spec> --formula-match composition --link-formula`, then `scripts/table_models.py --kb kb/hashing` | `tables/models.{md,tex}`, `results/{string,composition,composition_linked}/answers_*.jsonl`, `results/models_summary.json` (averages, paired tests, kinds of error) |
+| Sec. III E | Closed-book accuracies when an answer that starts with a range is graded on its lower bound, midpoint or whole range | `scripts/range_sensitivity.py` | `results/range_sensitivity.json` |
+| First answers | Three models with the string match and the formulas of the database (release v0.1.0); their answers without retrieval enter Table VI | `reproduce.py --llm <spec>`, then `scripts/table_answers.py` | `tables/answers.{md,tex}`, `results/answers_*.jsonl`, `results/answers_summary.json` |
+| Table IV | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table III candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze` and `merge`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary*.json` |
+| Review | Verdicts of three models on the Table III candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
+| Sec. III E | Citing record ids vs record numbers (Llama-3.1-8B, 50 database questions) | `llmatter2d benchmark --citation-style id/number --limit 50` | `results/quick/*_idcite.*`, `results/quick/*_numcite.*` |
 
 ## Question sets
 
@@ -77,27 +79,65 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
    `tables/answers.md` reports the mean over complete runs with the range in parentheses
    where the runs differ, and lists how many complete runs enter each cell.
 
-5. Composition match: the answers of the article use the string match, which misses formulas
-   written in another order than in the database. To measure the answers with the composition
-   match, with the original questions and with the usual formulas:
+5. Table VI: the records are found by composition and marked for the model
+   (`--formula-match composition --link-formula`, stored in `results/composition_linked/`), and
+   compared with the string match (`results/string/`) and with the composition match alone
+   (`results/composition/`) on the questions with the usual formulas:
 
    ```bash
    python experiments/reproduce.py --answers-only --llm lmstudio:google/gemma-3-12b \
-       --tag gemma-3-12b --formula-match composition --modes rag \
-       --sets seed_questions db_questions db_questions_conventional
+       --tag gemma-3-12b --formula-match composition --link-formula --modes rag \
+       --sets seed_questions db_questions db_questions_conventional db_questions_shuffled
+   python experiments/reproduce.py --answers-only --llm lmstudio:google/gemma-3-12b \
+       --tag gemma-3-12b --formula-match string --modes rag --sets db_questions_conventional
    ```
 
-   These answers go to `results/composition/` and do not enter `tables/answers.md`. A GPU with
-   24 GB of VRAM holds each of the three models (4-bit weights and a context of 8k tokens).
+   `results/composition_usual/` holds a variant that was dropped (`--usual-formula`, the usual
+   formula in every card): it only helps when the question uses that same spelling.
 
-Hardware used for the manuscript: the models were served by LM Studio on one NVIDIA RTX PRO
-6000 Blackwell GPU (96 GB of VRAM); the knowledge base, retrieval and grading ran on the CPU
-of a desktop computer that queried LM Studio over the local network
-(`LMSTUDIO_HOST=http://<host>:1234`, directly or through an SSH tunnel). Times per answer in
-`tables/answers.md` are wall-clock times measured at that client.
+Hardware used for the manuscript. The knowledge base, retrieval and grading run on the CPU; the
+models were served by LM Studio:
+
+* First answers (`results/answers_*`) and the review of the candidates: one NVIDIA RTX PRO 6000
+  Blackwell GPU (96 GB of VRAM), queried from a desktop computer over the local network
+  (`LMSTUDIO_HOST=http://<host>:1234`, directly or through an SSH tunnel). Times per answer in
+  `tables/answers.md` are wall-clock times measured at that client.
+* Table VI (`results/string/`, `results/composition/`, `results/composition_linked/`): one NVIDIA
+  RTX 4090 GPU (24 GB of VRAM), LM Studio without interface (llmster 0.1.6-1, llama.cpp runtime
+  2.89.0), all layers on the GPU, 8192 tokens of context per request and two to six requests at a
+  time. Two rented machines were used, with the same versions and model files: the first ran
+  Llama-3.1-8B, Gemma-3-12B, gpt-oss-20b and part of Mistral-Small-3.2 and Gemma-3-27B, the second
+  the rest. They were shared with other users, so the times stored with these answers mean little.
+
+Model files of Table VI, all from `lmstudio-community` on Hugging Face:
+
+| Tag | File | SHA-256 |
+|---|---|---|
+| gemma-3-4b | `gemma-3-4b-it-Q4_K_M.gguf` | `be49949e48422e4547b00af14179a193d3777eea7fbbd7d6e1b0861304628a01` |
+| qwen2.5-7b | `Qwen2.5-7B-Instruct-Q4_K_M.gguf` | `3e357ab3eda2c442f25c0080bb8998eedc05fd16ce1728eacff9ccc5c3d240c6` |
+| llama-3.1-8b | `Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf` | `f2be3e1a239c12c9f3f01a962b11fb2807f8032fdb63b0a5502ea42ddef55e44` |
+| gemma-3-12b | `gemma-3-12b-it-Q4_K_M.gguf` | `9610e3e07375303f6cd89086b496bcc1ab581177f52042eff536475a29283ba2` |
+| gpt-oss-20b | `gpt-oss-20b-MXFP4.gguf` | `65d06d31a3977d553cb3af137b5c26b5f1e9297a6aaa29ae7caa98788cde53ab` |
+| mistral-small-3.2-24b | `Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf` | `9829cc54f2105c79499b783e81fbb476b610e91ee9373cc68334c267e49f6bbc` |
+| gemma-3-27b | `gemma-3-27b-it-Q4_K_M.gguf` | `6a2cf008500636489eecfc09b96a85bc85832f9964f1a28745128901b5709326` |
+
+Notes for whoever repeats these runs:
+
+* The chat template inside the GGUF file of Llama-3.1-8B lacks the lines that set `tools` to none.
+  Without tools, this runtime then adds instructions for function calls to the prompt, and the
+  model answers in JSON. We used the same template with
+  `{%- if not tools is defined or not tools %}{%- set tools = none %}{%- endif %}` in the model
+  settings of LM Studio.
+* LM Studio offers `google/gemma-3-27b` only as a QAT file in Q4_0. The Q4_K_M file was used
+  instead, so that the three sizes of Gemma-3 have the same quantization.
+* With automatic loading switched off and a single model loaded, LM Studio answers with that model
+  whatever name is requested. Check in the server log which model answered; this was done for all
+  answers of the second machine.
+* The configuration `--formula-match composition --link-formula` was fixed after seeing answers of
+  Llama-3.1-8B and Gemma-3-12B with simpler variants. Nothing was changed for the other models.
 
 Review of the short list: `experiments/scripts/review_candidates.py` gives the twelve
-candidates of Table II to a model with the records retrieved from the knowledge base (as
+candidates of Table III to a model with the records retrieved from the knowledge base (as
 `llmatter2d predict` does) and asks for a verdict per candidate before any DFT, three runs per
 model:
 
@@ -129,13 +169,15 @@ stored answers after a change: `llmatter2d regrade <results.jsonl> <questions.js
 
 ## Status of the results
 
-* Figs. 2-3 and Tables I-II are final for the nearest-neighbour model and screening heuristic.
-* Table III is computed on the full knowledge base (MC2D + JARVIS-2D + seed, 3799 records,
-  built on 2026-10-29). C2DB and 2DMatPedia can be added when their files are available.
-* Table IV (2026-11-05): complete for the three models. Each has three runs on the curated
-  questions (RAG and closed book), two retrieval-augmented runs on the database questions and
-  one closed-book run on them. An interrupted pilot run of gpt-oss-20b (39 answers) is kept in
-  `results/quick/seed_gpt-oss-20b_pilot.*` and is not part of the table.
-* DFT table (2026-12-03): complete for the twelve candidates and the five benchmarks; how the
+* Figs. 2-3 and Tables II-III are final for the nearest-neighbour model and screening heuristic.
+* Table V (2026-12-21) is computed on the full knowledge base (MC2D + JARVIS-2D + seed, 3799
+  records, built on 2026-10-29). C2DB and 2DMatPedia can be added when their files are available.
+* First answers (2026-11-05, `tables/answers.md`): complete for three models. Each has three runs
+  on the curated questions (RAG and closed book), two retrieval-augmented runs on the database
+  questions and one closed-book run on them. An interrupted pilot run of gpt-oss-20b (39 answers)
+  is kept in `results/quick/seed_gpt-oss-20b_pilot.*` and is not part of the table.
+* Table VI (2026-12-22): complete for the seven models. `results/models_summary.json` lists how
+  many complete runs enter each cell.
+* Table IV (2026-12-03): complete for the twelve candidates and the five benchmarks; how the
   runs were split between two machines is described in [dft/README.md](dft/README.md).
-* Review table (2026-12-03): three runs per model, compared with the final DFT table.
+* Review (2026-12-03): three runs per model, compared with the final DFT table.

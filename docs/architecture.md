@@ -32,7 +32,9 @@ Design rules:
 3. **Embeddings**: `hashing` (lexical, no dependencies) or `st:<model>`
    (sentence-transformers, e.g. `BAAI/bge-small-en-v1.5`). Exact formula or name matches in
    the query get a score boost so that "MoS2" retrieves MoS2; with
-   `formula_match="composition"` the elements may come in any order (LaOBr finds BrLaO).
+   `formula_match="composition"` the elements may come in any order (LaOBr finds BrLaO), and
+   with `link_formula=True` the first line of the matching records says so to the model
+   (`Material: BrLaO (same composition as LaOBr)`).
 4. **Structural neighbours**: for structure-based questions, `KnowledgeBase.structural_neighbors`
    ranks known materials by element overlap and geometric descriptors.
 
