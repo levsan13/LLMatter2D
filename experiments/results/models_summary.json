@@ -665,8 +665,28 @@
      "citation_precise": 0.8941666666666667,
      "retrieved": 1.0
     },
-    "usual_string": null,
-    "usual_composition": null,
+    "usual_string": {
+     "runs": 1,
+     "accuracy": 0.5133333333333333,
+     "min": 0.5133333333333333,
+     "max": 0.5133333333333333,
+     "lenient": 0.5766666666666667,
+     "cited": 0.9466666666666667,
+     "citation_valid": 1.0,
+     "citation_precise": 0.45613262910798125,
+     "retrieved": 0.46
+    },
+    "usual_composition": {
+     "runs": 1,
+     "accuracy": 0.9866666666666667,
+     "min": 0.9866666666666667,
+     "max": 0.9866666666666667,
+     "lenient": 0.9933333333333333,
+     "cited": 1.0,
+     "citation_valid": 1.0,
+     "citation_precise": 0.9101388888888889,
+     "retrieved": 1.0
+    },
     "usual_linked": {
      "runs": 1,
      "accuracy": 1.0,
@@ -679,7 +699,18 @@
      "retrieved": 1.0
     }
    },
-   "mcnemar_usual_order": {}
+   "mcnemar_usual_order": {
+    "string vs composition": {
+     "only_first": 0,
+     "only_second": 142,
+     "p": 3.587324068671532e-43
+    },
+    "composition vs composition_linked": {
+     "only_first": 0,
+     "only_second": 4,
+     "p": 0.125
+    }
+   }
   }
  },
  "errors": {
@@ -700,6 +731,7 @@
     "questions": 162,
     "no value": 135,
     "correct": 12,
+    "correct, by chance": 0,
     "wrong, says it is missing": 2,
     "wrong, no warning": 13
    }
@@ -724,6 +756,7 @@
     "questions": 162,
     "no value": 46,
     "correct": 17,
+    "correct, by chance": 5,
     "wrong, says it is missing": 94,
     "wrong, no warning": 5
    }
@@ -747,6 +780,7 @@
     "questions": 162,
     "no value": 132,
     "correct": 10,
+    "correct, by chance": 1,
     "wrong, says it is missing": 17,
     "wrong, no warning": 3
    }
@@ -767,6 +801,7 @@
     "questions": 162,
     "no value": 144,
     "correct": 12,
+    "correct, by chance": 0,
     "wrong, says it is missing": 2,
     "wrong, no warning": 4
    }
@@ -788,6 +823,7 @@
     "questions": 162,
     "no value": 150,
     "correct": 8,
+    "correct, by chance": 0,
     "wrong, says it is missing": 4,
     "wrong, no warning": 0
    }
@@ -809,6 +845,7 @@
     "questions": 162,
     "no value": 148,
     "correct": 7,
+    "correct, by chance": 0,
     "wrong, says it is missing": 7,
     "wrong, no warning": 0
    }
@@ -823,7 +860,14 @@
     "with the right value": 158,
     "only record 2, another compound": 0
    },
-   "record_not_retrieved": null
+   "record_not_retrieved": {
+    "questions": 162,
+    "no value": 45,
+    "correct": 16,
+    "correct, by chance": 4,
+    "wrong, says it is missing": 101,
+    "wrong, no warning": 0
+   }
   }
  }
 }

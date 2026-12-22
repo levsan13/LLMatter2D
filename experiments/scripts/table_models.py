@@ -160,11 +160,23 @@ def _stored(material, unit: str) -> list[float]:
     return [s.a, s.b] if s else []
 
 
+def by_chance(row: dict, item, kb) -> bool:
+    """Whether an answer counted as right states a value that no record of the compound in the
+    context has (the right record is missing, another compound has a similar value)."""
+    from llmatter2d.schema import composition_key
+
+    key = composition_key(kb.get(item.relevant[0]).formula)
+    known = [x for m in map(kb.get, row["retrieved"]) if composition_key(m.formula) == key
+             for x in _stored(m, item.unit)]
+    return kind_of_error(row["answer"], item.unit, item.tolerance, [], known) != "other database"
+
+
 def classify(kb, results: Path = RESULTS) -> dict:
     """Errors and imprecise citations of the final variant in the three sets of 300 questions (all
     runs), and what the models do with the string match when the right record does not reach them."""
     from llmatter2d.schema import composition_key
 
+    asked = {i.id: i for i in load_benchmark(ROOT / "benchmarks" / "db_questions_conventional.jsonl")}
     out: dict = {}
     for tag in MODELS:
         kinds: dict[str, int] = {}
@@ -205,6 +217,8 @@ def classify(kb, results: Path = RESULTS) -> dict:
             wrong = [r for r in lost if r["n_values"] and not r["correct"]]
             missing = {"questions": len(lost), "no value": sum(r["n_values"] == 0 for r in lost),
                        "correct": sum(bool(r["correct"]) for r in lost),
+                       "correct, by chance": sum(by_chance(r, asked[r["id"]], kb)
+                                                 for r in lost if r["correct"]),
                        "wrong, says it is missing": sum(says_missing(r["answer"]) for r in wrong),
                        "wrong, no warning": sum(not says_missing(r["answer"]) for r in wrong)}
         if total:

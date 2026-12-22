@@ -71,3 +71,14 @@ def test_committed_tables_match_the_stored_answers():
     tex = (PAPER / "tables" / "models.tex").read_text(encoding="utf-8").splitlines()
     body = [x for x in tex if x.startswith(("Gemma", "Qwen", "Llama", "gpt", "Mistral"))]
     assert body and all(x.count("&") == 10 for x in body)
+
+
+def test_missing_record_counts_add_up():
+    summary = json.loads((PAPER / "results" / "models_summary.json").read_text("utf-8"))
+    for tag, e in summary["errors"].items():
+        m = e["record_not_retrieved"]
+        if m is None:
+            continue
+        parts = ("no value", "correct", "wrong, says it is missing", "wrong, no warning")
+        assert sum(m[k] for k in parts) == m["questions"], tag
+        assert 0 <= m["correct, by chance"] <= m["correct"], tag

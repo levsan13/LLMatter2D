@@ -6,6 +6,6 @@
 | Gemma-3-12B (Q4_K_M) | 30.7 (28.0-36.0, 3 runs) | 4.3 | 100.0 (3 runs) | 100.0 (2 runs) | 97.2 (97.0-97.3, 2 runs) | 49.7 | 96.0 | 98.8 (98.7-99.0, 2 runs) | 100.0 | 93.4 |
 | gpt-oss-20b (MXFP4) | 90.7 (88.0-96.0, 3 runs) | 7.0 | 100.0 (3 runs) | 99.7 (99.3-100.0, 2 runs) | 97.3 (96.3-98.3, 2 runs) | 48.3 | 73.7 | 96.5 (96.3-96.7, 2 runs) | 88.0 | 99.7 |
 | Mistral-Small-3.2-24B (Q4_K_M) | 72.0 | 9.7 | 100.0 | 100.0 | 99.3 | 48.3 | 100.0 | 100.0 | 100.0 | 99.7 |
-| Gemma-3-27B (Q4_K_M) | 36.0 | 7.3 | 100.0 | 100.0 | 100.0 | - | - | 100.0 | 100.0 | 91.1 |
+| Gemma-3-27B (Q4_K_M) | 36.0 | 7.3 | 100.0 | 100.0 | 100.0 | 51.3 | 98.7 | 100.0 | 100.0 | 91.1 |
 
 Accuracy in %, first value stated; mean over the complete runs, with their range. Curated: 25 questions; database: 300 questions, with the formulas in the order of the database, in the usual order (IUPAC) and in a random order. Usual order: records found by string match, by composition match, and by composition match with the matching records marked for the model (the setting of the other columns with retrieval). Citations: usual order, marked. k = 8, temperature 0.2.
