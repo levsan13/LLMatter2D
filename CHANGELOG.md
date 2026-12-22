@@ -22,6 +22,8 @@ All notable changes to LLMatter2D are listed here. The project follows
   (`benchmarks/db_questions_conventional.jsonl`) and another in random order, exact McNemar tests,
   and the rank of the relevant records for every question
   (`experiments/results/retrieval_ranks.jsonl`).
+* The review of the twelve candidates by four more models (`experiments/results/review_*`,
+  `experiments/tables/review.*`).
 * `experiments/scripts/range_sensitivity.py`: the closed-book accuracies when an answer that starts
   with a range (`20-40 meV`) is graded on the lower bound, the midpoint or the whole range instead
   of the bound that carries the unit.

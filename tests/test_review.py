@@ -1,5 +1,6 @@
 """Language-model review of the short list against DFT (experiments/scripts)."""
 
+import json
 import runpy
 from pathlib import Path
 
@@ -36,3 +37,17 @@ def test_comparison_counts_runs_and_baseline():
     assert TABLE["agreement"](rows, "m") == (3, 4)
     assert TABLE["agreement"](rows, "m", always_implausible=True) == (2, 4)
     assert "Same, answering always implausible} & 2/4" in TABLE["to_latex"](rows, ["m"])
+
+
+def test_parse_verdicts_below_a_heading():
+    text = "C1 plausible as a sheet, see above.\n\n**VERDICT**\nC1 implausible\n- C2: plausible\nC4 plausible\n"
+    assert REVIEW["parse_verdicts"](text, 4) == {1: "implausible", 2: "plausible", 4: "plausible"}
+    # without the heading, a line in the discussion is not a verdict
+    assert REVIEW["parse_verdicts"]("C2 plausible\nVERDICT C1 plausible", 4) == {1: "plausible"}
+
+
+def test_stored_verdicts_match_the_text():
+    for path in sorted((SCRIPTS.parent / "results").glob("review_*.json")):
+        rec = json.loads(path.read_text(encoding="utf-8"))
+        read = REVIEW["parse_verdicts"](rec["text"], len(rec["candidates"]))
+        assert rec["verdicts"] == {str(k): v for k, v in sorted(read.items())}, path.name

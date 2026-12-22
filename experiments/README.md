@@ -25,7 +25,7 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 | Sec. III E | Closed-book accuracies when an answer that starts with a range is graded on its lower bound, midpoint or whole range | `scripts/range_sensitivity.py` | `results/range_sensitivity.json` |
 | First answers | Three models with the string match and the formulas of the database (release v0.1.0); their answers without retrieval enter Table VI | `reproduce.py --llm <spec>`, then `scripts/table_answers.py` | `tables/answers.{md,tex}`, `results/answers_*.jsonl`, `results/answers_summary.json` |
 | Table IV | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table III candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze` and `merge`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary*.json` |
-| Review | Verdicts of three models on the Table III candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
+| Review | Verdicts of the seven models on the Table III candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
 | Sec. III E | Citing record ids vs record numbers (Llama-3.1-8B, 50 database questions) | `llmatter2d benchmark --citation-style id/number --limit 50` | `results/quick/*_idcite.*`, `results/quick/*_numcite.*` |
 
 ## Question sets
@@ -98,7 +98,7 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 Hardware used for the manuscript. The knowledge base, retrieval and grading run on the CPU; the
 models were served by LM Studio:
 
-* First answers (`results/answers_*`) and the review of the candidates: one NVIDIA RTX PRO 6000
+* First answers (`results/answers_*`) and the reviews by the same three models: one NVIDIA RTX PRO 6000
   Blackwell GPU (96 GB of VRAM), queried from a desktop computer over the local network
   (`LMSTUDIO_HOST=http://<host>:1234`, directly or through an SSH tunnel). Times per answer in
   `tables/answers.md` are wall-clock times measured at that client.
@@ -148,9 +148,10 @@ python experiments/scripts/table_review.py   # verdicts against experiments/resu
 ```
 
 The answers are in `results/review_<tag>[_run<N>].json` and `.md`. The Llama-3.1-8B and
-Gemma-3-12B runs used the same server as the benchmark; the gpt-oss-20b runs used a second
-server with the same GPU model, because the first one failed to load gpt-oss at the time. A
-run that gives no verdict for a candidate is left out of that candidate's count.
+Gemma-3-12B runs used the server of the first answers; the gpt-oss-20b runs used a second
+server with the same GPU model, because the first one failed to load gpt-oss at the time. The
+other four models ran on the second RTX 4090 machine, after the DFT calculations, whose results
+they did not receive. A run that gives no verdict for a candidate is left out of that candidate's count.
 
 Knowledge-base snapshot: `python experiments/scripts/make_kb_snapshot.py` bundles the converted
 records (`data/raw/*.jsonl`) and both indexed knowledge bases into
@@ -180,4 +181,5 @@ stored answers after a change: `llmatter2d regrade <results.jsonl> <questions.js
   many complete runs enter each cell.
 * Table IV (2026-12-03): complete for the twelve candidates and the five benchmarks; how the
   runs were split between two machines is described in [dft/README.md](dft/README.md).
-* Review (2026-12-03): three runs per model, compared with the final DFT table.
+* Review (2026-12-03; four more models on 2026-12-22): three runs per model, compared with the
+  final DFT table.

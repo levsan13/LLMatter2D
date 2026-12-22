@@ -43,6 +43,9 @@ QUESTION = (
     "where Cn is the candidate label (C1, C2, ...)."
 )
 VERDICT = re.compile(r"VERDICT\W*C\s*(\d+)\b\W*(implausible|plausible)\b", re.IGNORECASE)
+# some answers write the word once, as a heading, and then one line per candidate
+HEADING = re.compile(r"^\W*VERDICTS?\W*$", re.IGNORECASE | re.MULTILINE)
+LISTED = re.compile(r"^\W*C\s*(\d+)\b\W*(implausible|plausible)\W*$", re.IGNORECASE | re.MULTILINE)
 
 
 def shortlist(top: int = 12):
@@ -57,10 +60,28 @@ def shortlist(top: int = 12):
 def parse_verdicts(text: str, n: int) -> dict[int, str]:
     """Last verdict given for each candidate C1..Cn."""
     out: dict[int, str] = {}
-    for num, verdict in VERDICT.findall(text):
+    found = VERDICT.findall(text)
+    if headings := list(HEADING.finditer(text)):
+        found += LISTED.findall(text[headings[-1].end():])
+    for num, verdict in found:
         if 1 <= int(num) <= n:
             out[int(num)] = verdict.lower()
     return out
+
+
+def reparse(results: Path = RESULTS) -> list[str]:
+    """Read the verdicts of the stored reviews again from their text; names of those that change."""
+    changed = []
+    for path in sorted(results.glob("review_*.json")):
+        rec = json.loads(path.read_text(encoding="utf-8"))
+        n = len(rec["candidates"])
+        verdicts = parse_verdicts(rec["text"], n)
+        new = {"verdicts": {str(k): v for k, v in sorted(verdicts.items())},
+               "missing_verdicts": [i for i in range(1, n + 1) if i not in verdicts]}
+        if any(rec[k] != v for k, v in new.items()):
+            path.write_text(json.dumps({**rec, **new}, indent=1), encoding="utf-8")
+            changed.append(path.name)
+    return changed
 
 
 def output_path(tag: str, run: int, suffix: str) -> Path:
@@ -69,13 +90,20 @@ def output_path(tag: str, run: int, suffix: str) -> Path:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--llm", required=True, help="e.g. lmstudio:google/gemma-3-12b")
-    p.add_argument("--tag", required=True, help="short model name used in file names")
+    p.add_argument("--llm", help="e.g. lmstudio:google/gemma-3-12b")
+    p.add_argument("--tag", help="short model name used in file names")
+    p.add_argument("--reparse", action="store_true",
+                   help="only read the verdicts of the stored reviews again")
     p.add_argument("--run", type=int, default=1)
     p.add_argument("--kb", default=str(ROOT / "kb" / "hashing"))
     p.add_argument("-k", type=int, default=8)
     p.add_argument("--top", type=int, default=12)
     a = p.parse_args()
+    if a.reparse:
+        print("changed:", reparse() or "none")
+        return
+    if not (a.llm and a.tag):
+        p.error("--llm and --tag are required")
 
     cands = shortlist(a.top)
     pipe = RAGPipeline(KnowledgeBase.load(a.kb), get_llm(a.llm), k=a.k)

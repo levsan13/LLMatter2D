@@ -101,11 +101,11 @@
   "qwen2.5-7b": {
    "cells": {
     "closed_curated": {
-     "runs": 1,
+     "runs": 3,
      "accuracy": 0.36,
      "min": 0.36,
      "max": 0.36,
-     "lenient": 0.4,
+     "lenient": 0.37333333333333335,
      "declined": 0
     },
     "closed_database": {
@@ -117,14 +117,14 @@
      "declined": 0.0033333333333333335
     },
     "rag_curated": {
-     "runs": 1,
+     "runs": 3,
      "accuracy": 0.92,
      "min": 0.92,
      "max": 0.92,
-     "lenient": 0.92,
-     "cited": 0.88,
+     "lenient": 0.9333333333333333,
+     "cited": 0.8666666666666667,
      "citation_valid": 1.0,
-     "citation_precise": 0.9318181818181818,
+     "citation_precise": 0.9461538461538461,
      "retrieved": 1.0
     },
     "rag_database": {
@@ -519,11 +519,11 @@
   "mistral-small-3.2-24b": {
    "cells": {
     "closed_curated": {
-     "runs": 1,
-     "accuracy": 0.72,
+     "runs": 3,
+     "accuracy": 0.76,
      "min": 0.72,
-     "max": 0.72,
-     "lenient": 0.72,
+     "max": 0.8,
+     "lenient": 0.76,
      "declined": 0
     },
     "closed_database": {
@@ -535,14 +535,14 @@
      "declined": 0
     },
     "rag_curated": {
-     "runs": 1,
+     "runs": 3,
      "accuracy": 1.0,
      "min": 1.0,
      "max": 1.0,
      "lenient": 1.0,
      "cited": 1.0,
      "citation_valid": 1.0,
-     "citation_precise": 0.938,
+     "citation_precise": 0.9473333333333334,
      "retrieved": 1.0
     },
     "rag_database": {
@@ -633,14 +633,14 @@
      "declined": 0.01
     },
     "rag_curated": {
-     "runs": 1,
+     "runs": 3,
      "accuracy": 1.0,
      "min": 1.0,
      "max": 1.0,
      "lenient": 1.0,
      "cited": 1.0,
      "citation_valid": 1.0,
-     "citation_precise": 0.804,
+     "citation_precise": 0.7995555555555556,
      "retrieved": 1.0
     },
     "rag_database": {
