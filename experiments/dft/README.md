@@ -68,6 +68,13 @@ python experiments/dft/qe.py restart experiments/dft/runs/Ge_kagome
 bash experiments/dft/run.sh Ge_kagome
 ```
 
+To see whether and when a sheet loses its tiling, print the energy, the cell and the bonds of
+every step:
+
+```bash
+python experiments/dft/qe.py steps experiments/dft/runs/Ge_kagome/relax_buckled*.out*
+```
+
 ## Results
 
 `run.sh` ends with `python experiments/dft/qe.py analyze`, which writes
@@ -116,7 +123,7 @@ elemental references agree between the two machines to within 1e-8 Ry.
   projection when a sheet buckles, so the test could call an intact sheet lost: the kagome sheet
   of Ge failed it after 26 steps with every atom still bonded to its four neighbors, at
   2.70-2.71 A. The relaxations of Si, Ge and Sn on 3.12^2 and of Ge and Sn on the kagome tiling
-  were stopped for that reason after 31 to 43 steps, without phonons or bands. They have to be
+  were stopped for that reason after 32 to 62 steps, without phonons or bands. They have to be
   continued with the test described above before these rows can be used. The other rows stand:
   the cell of B on 3.12^2 shrinks from 6.27 to 4.55 A and N on 3.12^2 falls apart into N2.
 * k meshes: since commit 083de82 the meshes of hexagonal cells are multiples of 3, so they

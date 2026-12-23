@@ -206,6 +206,29 @@ def test_restart_continues_from_the_last_geometry(runs):
         QE["restart"](d)
 
 
+def test_steps_show_when_a_network_is_lost(tmp_path, capsys):
+    def step(a1, a2, z, low, energy=None):
+        cell = "\n".join(f"  {x:.6f}  {y:.6f}  0.000000" for x, y in (a1, a2))
+        half = [(0, 0, z), (a1[0] / 2, a1[1] / 2, low), (a2[0] / 2, a2[1] / 2, z)]
+        atoms = "\n".join(f"Ge  {x:.6f}  {y:.6f}  {h:.6f}" for x, y, h in half)
+        end = f"!    total energy              =   {energy:.8f} Ry\n" if energy else ""
+        return (f"CELL_PARAMETERS (angstrom)\n{cell}\n  0.0  0.0  20.0\n\n"
+                f"ATOMIC_POSITIONS (angstrom)\n{atoms}\n\n{end}")
+
+    # Ge on the kagome tiling: step 26 of its relaxation, and a denser cell with new bonds
+    out = tmp_path / "relax_buckled.out"
+    out.write_text("!    total energy              =   -640.70000000 Ry\n"
+                   + step((4.277524, 0.651273), (2.702800, 4.681357), 10.627, 8.997, -640.78230725)
+                   + step((3.6586, 0.0), (3.6955, 3.6442), 10.0, 7.856))
+    (e1, first), (e2, last) = QE["relax_steps"](out.read_text())
+    assert e1 == pytest.approx(-640.78230725 * QE["RY_TO_EV"]) and e2 is None
+    assert QE["tiling_kept"](first, "3.6.3.6") == "yes" and QE["tiling_kept"](last, "3.6.3.6") == "no"
+    QE["main"](["steps", str(out)])
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].endswith("relax_buckled.out: 2 steps")
+    assert "neighbors [4, 4, 4]  3.6.3.6" in lines[1] and "neighbors [6, 4, 6]  another network" in lines[2]
+
+
 def test_post_forgets_that_an_earlier_geometry_was_skipped(runs):
     d = runs / "graphene"
     meta = json.loads((d / "job.json").read_text())

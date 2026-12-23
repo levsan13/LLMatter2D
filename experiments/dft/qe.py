@@ -3,6 +3,7 @@
     python experiments/dft/qe.py setup --pseudo-dir DIR [--pseudo-dir-fr DIR] [--top 12]
     bash experiments/dft/run.sh [JOB ...]          # pw.x, ph.x, bands.x, q2r.x, matdyn.x
     python experiments/dft/qe.py restart JOB       # continue an unfinished relaxation
+    python experiments/dft/qe.py steps OUT ...     # bond network along a relaxation
     python experiments/dft/qe.py analyze
 
 setup
@@ -23,6 +24,9 @@ post JOB
 restart JOB
     Writes the input of every relaxation of the job that stopped before convergence again, from
     its last geometry; run.sh then continues it.
+steps OUT ...
+    Prints the energy, the cell and the bonds of every step of vc-relax outputs, to see whether
+    and when a sheet loses its tiling.
 analyze
     Reads the outputs and writes experiments/results/dft_summary.json and
     experiments/tables/dft.{md,tex}: relaxed lattice constant and buckling, whether the tiling
@@ -369,6 +373,19 @@ def _final_coordinates(block: str, input_cell):
     return cell, species, coords
 
 
+def relax_steps(text: str) -> list[tuple[float | None, Struct]]:
+    """Energy (eV) and geometry of every step of a vc-relax output after the first guess.
+
+    pw.x prints a geometry before computing its energy, so the last geometry of a run that was
+    stopped has none."""
+    starts = [m.start() for m in re.finditer(r"^CELL_PARAMETERS", text, re.M)]
+    steps = []
+    for start, end in zip(starts, [*starts[1:], len(text)]):
+        cell, species, pos = _final_coordinates(text[start:end], None)
+        steps.append((parse_pw(text[start:end])["energy_eV"], Struct(cell, species, pos)))
+    return steps
+
+
 def read_matdyn_gp(path: Path) -> np.ndarray:
     """matdyn.freq.gp: path coordinate followed by the frequencies (cm^-1) of every mode."""
     return np.loadtxt(path, ndmin=2)
@@ -633,13 +650,34 @@ def bonding(st: Struct) -> dict:
             "next_distance_A": round(min(rest), 3) if rest else None}
 
 
+def print_steps(out: Path) -> None:
+    """One line per step: energy relative to the converged flat sheet (or to the first step if
+    there is none), cell, buckling, bonds and network."""
+    steps = relax_steps(out.read_text(encoding="utf-8", errors="replace"))
+    zero = next((e for e, _ in steps if e is not None), None)
+    planar = out.parent / "relax_planar.out"
+    if planar.exists():
+        res = parse_pw(planar.read_text(encoding="utf-8", errors="replace"))
+        zero = res["energy_eV"] if _converged(res) else zero
+    print(f"{out.parent.name}/{out.name}: {len(steps)} steps")
+    for n, (energy, st) in enumerate(steps, 1):
+        (a, b), info = np.linalg.norm(st.cell[:2], axis=1), bonding(st)
+        gamma = math.degrees(math.acos(st.cell[0] @ st.cell[1] / (a * b)))
+        dE = "      -" if energy is None else f"{energy - zero:7.3f}"
+        bonds = "-".join(f"{d:.3f}" for d in info["bonds_A"] or [])
+        print(f"{n:4d} {dE} eV  a {a:.3f} b {b:.3f} A  gamma {gamma:5.1f}  "
+              f"dz {np.ptp(st.pos[:, 2]):.3f} A  bonds {bonds} A, next {info['next_distance_A']} A  "
+              f"neighbors {info['neighbors']}  {info['network'] or 'another network'}")
+
+
 def analyze_job(d: Path, refs: dict[str, float]) -> dict:
     meta = json.loads((d / "job.json").read_text(encoding="utf-8"))
     row = {"name": meta["name"], "kind": meta["kind"], "tiling": meta.get("tiling"),
            "rank": meta.get("rank")}
     try:
         tag, st, energies = relaxed_choice(d)
-    except SystemExit:
+    except SystemExit as reason:
+        print(reason, file=sys.stderr)
         row["status"] = "relaxation missing"
         return row
     cell = st.cell
@@ -847,6 +885,8 @@ def main(argv=None) -> None:
     s.add_argument("job", type=Path)
     s = sub.add_parser("restart", help="continue relaxations that stopped before convergence")
     s.add_argument("job", type=Path, nargs="+")
+    s = sub.add_parser("steps", help="energy, cell and bond network along vc-relax outputs")
+    s.add_argument("out", type=Path, nargs="+")
     s = sub.add_parser("analyze")
     s.add_argument("--runs", type=Path, default=RUNS)
     s = sub.add_parser("merge", help="join dft_summary.json files written on several machines")
@@ -863,6 +903,9 @@ def main(argv=None) -> None:
     elif a.cmd == "restart":
         for job in a.job:
             print(job.name, "->", ", ".join(restart(job)) or "nothing to continue")
+    elif a.cmd == "steps":
+        for out in a.out:
+            print_steps(out)
     elif a.cmd == "merge":
         summaries = {}
         for item in a.summary:
