@@ -126,7 +126,7 @@ def test_post_skips_phonons_when_the_tiling_is_lost(runs):
     assert "tiling lost" in json.loads((d / "job.json").read_text())["skipped"]
 
 
-def _stopped_relax(energy_ry: float, a: float, el: str, second, z=(0.4, 0.6)) -> str:
+def _stopped_relax(energy_ry: float, a: float, el: str, second, z=(0.479, 0.521)) -> str:
     """A relaxation stopped (EXIT file) before convergence: geometry of the last BFGS step."""
     h = a * np.sqrt(3) / 2
     return f"""
@@ -172,6 +172,50 @@ def test_stopped_relaxation_counts_only_below_planar_and_with_tiling_lost(runs):
     assert tag == "buckled (stopped before convergence)" and st.nat == 2
     assert energies["buckled"] < energies["planar"]
     assert QE["post"](d) == []
+    # a honeycomb in the projection only: the two sublattices are 4 A apart
+    (d / "relax_buckled.out").write_text(
+        _stopped_relax(-40.05, 4.6, "Sn", (0.6666666667, 0.3333333333), z=(0.4, 0.6)))
+    assert QE["relaxed_choice"](d)[0] == "buckled (stopped before convergence)"
+
+
+def test_restart_continues_from_the_last_geometry(runs):
+    d = runs / "Sn_kagome"
+    inp = d / "relax_buckled.in"
+    inp.write_text(inp.read_text().replace("mixing_beta = 0.3", "mixing_beta = 0.1"))  # by hand
+    before = inp.read_text()
+    stopped = _stopped_relax(-60.0, 4.6, "Sn", (0.6666666667, 0.3333333333))
+    (d / "relax_buckled.out").write_text(stopped)
+    (d / "relax_planar.out").write_text(_fake_relax(-59.9, 4.67, (0.5, 0.5), "Sn"))
+    assert QE["restart"](d) == ["relax_buckled.in"]  # the planar one had converged
+    after = inp.read_text()
+    assert after.split("CELL_PARAMETERS")[0] == before.split("CELL_PARAMETERS")[0]
+    assert "mixing_beta = 0.1" in after and "4.6000000000" in after
+    z = [float(ln.split()[3]) for ln in after.split("ATOMIC_POSITIONS angstrom\n")[1]
+         .split("K_POINTS")[0].strip().splitlines()]
+    assert z == pytest.approx([9.58, 10.42])
+    assert (d / "relax_buckled.1.in").read_text() == before
+    assert (d / "relax_buckled.1.out").read_text() == stopped
+    assert not (d / "relax_buckled.out").exists() and (d / "relax_planar.out").exists()
+    # a second interruption keeps the files of the first; nothing is left when both converge
+    (d / "relax_buckled.out").write_text(stopped)
+    assert QE["restart"](d) == ["relax_buckled.in"] and (d / "relax_buckled.2.out").exists()
+    (d / "relax_buckled.out").write_text(_fake_relax(-60.1, 4.6, (0.479, 0.521), "Sn"))
+    assert QE["restart"](d) == []
+    (d / "scf.in").write_text("")  # phonons of another geometry
+    with pytest.raises(SystemExit, match="remove the scf"):
+        QE["restart"](d)
+
+
+def test_post_forgets_that_an_earlier_geometry_was_skipped(runs):
+    d = runs / "graphene"
+    meta = json.loads((d / "job.json").read_text())
+    (d / "job.json").write_text(json.dumps({**meta, "skipped": "tiling lost"}))
+    (d / "relax_planar.out").write_text(_fake_relax(-20.0, 2.467, (0.5, 0.5), "C"))
+    assert "ph.in" in QE["post"](d)
+    assert "skipped" not in json.loads((d / "job.json").read_text())
+    row = QE["analyze_job"](d, {})
+    assert row["tiling_kept"] == "yes" and row["neighbors"] == [3, 3]
+    assert row["bonds_A"] == [1.424, 1.424] and row["next_distance_A"] == 2.467
 
 
 def test_fft_dims_cover_the_cutoff():

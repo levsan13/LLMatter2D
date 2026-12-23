@@ -19,7 +19,7 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 | Fig. 2 | The 11 Archimedean tilings, primitive cells and bipartite sublattices | `scripts/fig_archimedean.py` | `figures/archimedean_tilings.{pdf,png}` |
 | Fig. 3 | Nearest-neighbour tight-binding bands of the 11 tilings (flat bands highlighted) | `scripts/fig_archimedean.py` | `figures/archimedean_bands.{pdf,png}` |
 | Table II | Sites per cell, coordination, site density, bipartiteness, flat bands, band touchings | `scripts/table_archimedean.py` | `tables/archimedean.{md,tex}` |
-| Table III | Highest-ranked new Archimedean candidates (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
+| Table III | Highest-ranked Archimedean candidates absent from the knowledge base (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
 | Table V | Retrieval on the 3799-record knowledge base: embedders x bonus for the material named in the question, against BM25 and rank fusion | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json`, `results/retrieval_ranks.jsonl` (every question) |
 | Table VI | Answers of the seven models without and with retrieval, formulas in three orders, three ways of matching them | `reproduce.py --answers-only --llm <spec> --formula-match composition --link-formula`, then `scripts/table_models.py --kb kb/hashing` | `tables/models.{md,tex}`, `results/{string,composition,composition_linked}/answers_*.jsonl`, `results/models_summary.json` (averages, paired tests, kinds of error) |
 | Sec. III E | Closed-book accuracies when an answer that starts with a range is graded on its lower bound, midpoint or whole range | `scripts/range_sensitivity.py` | `results/range_sensitivity.json` |
@@ -181,7 +181,9 @@ stored answers after a change: `llmatter2d regrade <results.jsonl> <questions.js
   is kept in `results/quick/seed_gpt-oss-20b_pilot.*` and is not part of the table.
 * Table VI (2026-12-22): complete for the seven models. `results/models_summary.json` lists how
   many complete runs enter each cell.
-* Table IV (2026-12-03): complete for the twelve candidates and the five benchmarks; how the
-  runs were split between two machines is described in [dft/README.md](dft/README.md).
-* Review (2026-12-03; four more models on 2026-12-22): three runs per model, compared with the
-  final DFT table.
+* Table IV (2026-12-03): twelve candidates and five benchmarks. Five rows (Si, Ge and Sn on
+  3.12^2, Ge and Sn on the kagome tiling) are provisional, because their relaxations were stopped
+  too early; [dft/README.md](dft/README.md) says why, and how the runs were split between two
+  machines.
+* Review (2026-12-03; four more models on 2026-12-22): three runs per model, compared with that
+  DFT table.

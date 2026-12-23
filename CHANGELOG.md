@@ -32,6 +32,13 @@ All notable changes to LLMatter2D are listed here. The project follows
   for a value. All stored answers were graded again. Ten curated answers without retrieval, marked
   wrong before, are correct; one of them is among the answers of v0.1.0 (Gemma-3-12B without
   retrieval: 32.0% instead of 30.7%). No answer with retrieval changes.
+* DFT workflow: a relaxed structure keeps its tiling while its bonds form the network of the
+  tiling. Bonds are measured in three dimensions, with a limit of 1.2 times the sum of the
+  covalent radii (`llmatter2d.analysis.network_match`). The former test compared distances
+  projected on the plane and could call a buckled sheet lost: the relaxations of Si, Ge and Sn on
+  3.12^2 and of Ge and Sn on the kagome tiling were stopped for that reason, and these five rows
+  of the DFT table are provisional until they are continued. `experiments/dft/qe.py restart`
+  continues a relaxation from its last geometry.
 * DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
   no result changed.
 * Figures and LaTeX tables: the tilings are written as in the text of the article (3.12^2, with

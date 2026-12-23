@@ -2,7 +2,13 @@ import json
 
 import pytest
 
-from llmatter2d.analysis import analyze_structure, archimedean_match, describe_structure
+from llmatter2d.analysis import (
+    analyze_structure,
+    archimedean_match,
+    bond_network,
+    describe_structure,
+    network_match,
+)
 from llmatter2d.cli import main
 from llmatter2d.lattices import ARCHIMEDEAN
 from llmatter2d.llm import get_llm
@@ -63,6 +69,50 @@ def test_archimedean_match_on_known_structures(kb):
     assert archimedean_match(kagome) == ["3.6.3.6"]
 
 
+def test_network_match_recognizes_every_tiling():
+    """4^4 and 3.4.6.4 have the same number of atoms in every shell: only the bonds differ."""
+    for name, lattice in ARCHIMEDEAN.items():
+        for element, d in (("B", 1.68), ("Si", 2.28), ("Sn", 2.83)):
+            assert network_match(lattice.to_structure(element, d)) == [name]
+
+
+def test_network_match_follows_the_bonds_of_buckled_sheets(kb):
+    assert network_match(kb.get("seed:silicene").structure) == ["6^3"]
+    # Ge on the kagome tiling after 26 steps of its relaxation: every atom keeps its four
+    # neighbors at 2.70-2.71 A, but two of the bonds are 2.16 A long in the projection
+    cell = [[4.277524233, 0.651272859, 0], [2.702799850, 4.681357059, 0], [0, 0, 20]]
+    z = 10.6267211386
+    top, low, other = (0, 0, z), (2.1387621166, 0.3256364294, 8.9965577227), \
+        (1.3513999251, 2.3406785296, z)
+    ge = _sheet("Ge", cell, [top, low, other])
+    assert [len(nb) for nb in bond_network(ge)] == [4, 4, 4]
+    assert network_match(ge) == ["3.6.3.6"]
+    assert archimedean_match(ge, 0.15) == []
+    # the lower atom 1.4 A further down: its bonds are broken, although the projection is the same
+    assert network_match(_sheet("Ge", cell, [top, (*low[:2], low[2] - 1.4), other])) == []
+
+
+def test_network_match_rejects_broken_and_additional_bonds():
+    # six atoms per cell like 3.12^2, at the density that B reaches in its relaxation from it:
+    # five neighbors each, the network of another tiling
+    dense = ARCHIMEDEAN["3^4.6"].to_structure("B", 4.55 / 7**0.5)
+    assert [len(nb) for nb in bond_network(dense)] == [5] * 6
+    assert network_match(dense) == ["3^4.6"]
+    # N on 3.12^2 falls apart into molecules
+    a = 7.39
+    cell = [[a, 0, 0], [a / 2, a * 3**0.5 / 2, 0], [0, 0, 20]]
+    pairs = [p for x, y in ((0.0, 0.0), (3.5, 0.0), (3.0, 3.0))
+             for p in ((x, y, 10.0), (x + 1.1, y, 10.0))]
+    n2 = _sheet("N", cell, pairs)
+    assert [len(nb) for nb in bond_network(n2)] == [1] * 6 and network_match(n2) == []
+
+
+def _sheet(element, cell, positions):
+    from llmatter2d.schema import Site, Structure2D
+
+    return Structure2D(lattice=cell, sites=[Site(species=element, position=p) for p in positions])
+
+
 def test_supercell_invariance():
     s = ARCHIMEDEAN["4.8^2"].to_structure("C", 1.42)
     import numpy as np
@@ -73,7 +123,7 @@ def test_supercell_invariance():
     sites = [Site(species=x.species, position=tuple(np.add(x.position, shift)))
              for shift in ([0, 0, 0], cell[0]) for x in s.sites]
     big = Structure2D(lattice=[list(2 * cell[0]), list(cell[1]), list(cell[2])], sites=sites)
-    assert archimedean_match(big) == ["4.8^2"]
+    assert archimedean_match(big) == ["4.8^2"] and network_match(big) == ["4.8^2"]
 
 
 def test_analyze_new_structure(kb):

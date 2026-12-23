@@ -1,4 +1,4 @@
-"""Table: top-ranked new candidates from the Archimedean generator (before DFT).
+"""Table: top-ranked Archimedean candidates absent from the knowledge base (before DFT).
 
     python experiments/scripts/table_candidates.py [--elements B C N Si Ge Sn] [--top 12]
 

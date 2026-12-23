@@ -2,11 +2,12 @@
 
     python experiments/dft/qe.py setup --pseudo-dir DIR [--pseudo-dir-fr DIR] [--top 12]
     bash experiments/dft/run.sh [JOB ...]          # pw.x, ph.x, bands.x, q2r.x, matdyn.x
+    python experiments/dft/qe.py restart JOB       # continue an unfinished relaxation
     python experiments/dft/qe.py analyze
 
 setup
     Writes experiments/dft/runs/<job>/ for
-    * the top-ranked new candidates of Table III (same ranking as
+    * the top-ranked candidates of Table III, absent from the knowledge base (same ranking as
       experiments/scripts/table_candidates.py),
     * five benchmarks with known answers (graphene, silicene, germanene, stanene, hBN),
     * the elemental references for the energetics (diamond C, Si, Ge, alpha-Sn, N2,
@@ -18,7 +19,10 @@ post JOB
     Called by run.sh after the relaxations: keeps the lower-energy relaxed structure and
     writes scf, bands (nscf + bands.x), phonons (ph.x on a q mesh, q2r.x, matdyn.x along the
     band path) and, for Si, Ge and Sn with fully relativistic pseudopotentials, spin-orbit
-    scf and bands.
+    scf and bands. A structure that lost its tiling (see tiling_kept) stops here.
+restart JOB
+    Writes the input of every relaxation of the job that stopped before convergence again, from
+    its last geometry; run.sh then continues it.
 analyze
     Reads the outputs and writes experiments/results/dft_summary.json and
     experiments/tables/dft.{md,tex}: relaxed lattice constant and buckling, whether the tiling
@@ -294,7 +298,13 @@ def pw_input(calc: str, st: Struct, pseudo: dict, *, prefix: str = "pw", periodi
     lines = ["\n".join(parts), "ATOMIC_SPECIES"]
     for el in dict.fromkeys(st.species):
         lines.append(f"  {el} {MASS[el]:.4f} {pseudo['files'][el]}")
-    lines.append("CELL_PARAMETERS angstrom")
+    return "\n".join(lines) + "\n" + geometry_cards(st, periodic, kpts, path)
+
+
+def geometry_cards(st: Struct, periodic=(True, True, False), kpts: list[int] | None = None,
+                   path=None) -> str:
+    """Cell, positions and k points: the end of a pw.x input."""
+    lines = ["CELL_PARAMETERS angstrom"]
     lines += ["  " + "  ".join(f"{x:.10f}" for x in v) for v in st.cell]
     lines.append("ATOMIC_POSITIONS angstrom")
     lines += [f"  {s} " + "  ".join(f"{x:.10f}" for x in p) for s, p in zip(st.species, st.pos)]
@@ -428,6 +438,40 @@ def setup(pseudo_dir: str, pseudo_dir_fr: str | None, top: int, override: dict,
     return written
 
 
+def _converged(res: dict) -> bool:
+    return (res["job_done"] and res["bfgs_converged"] and not res["scf_failed"]
+            and not res.get("last_step_geometry"))
+
+
+def restart(d: Path) -> list[str]:
+    """Continue the relaxations of a 2D job that stopped before convergence.
+
+    Each input is written again with the last geometry of its output and a k mesh for that
+    cell; its other settings stay, also those changed by hand. The files of the interrupted run
+    are kept as relax_<tag>.<n>.in and relax_<tag>.<n>.out."""
+    if (d / "scf.in").exists():
+        raise SystemExit(f"{d.name}: remove the scf, phonon and band files of the former "
+                         "geometry before restarting its relaxation")
+    written = []
+    for tag in ("planar", "buckled"):
+        inp, out = d / f"relax_{tag}.in", d / f"relax_{tag}.out"
+        if not out.exists():
+            continue
+        res = parse_pw(out.read_text(encoding="utf-8", errors="replace"))
+        if _converged(res) or "pos" not in res:
+            continue
+        head = inp.read_text(encoding="utf-8").split("CELL_PARAMETERS")[0]
+        n = 1
+        while (d / f"relax_{tag}.{n}.out").exists():
+            n += 1
+        inp.rename(d / f"relax_{tag}.{n}.in")
+        out.rename(d / f"relax_{tag}.{n}.out")
+        inp.write_text(head + geometry_cards(Struct(res["cell"], res["species"], res["pos"])),
+                       encoding="utf-8")
+        written.append(inp.name)
+    return written
+
+
 def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
     """The lower-energy relaxation of a 2D job.
 
@@ -447,8 +491,7 @@ def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
         res = parse_pw(out.read_text(encoding="utf-8", errors="replace"))
         if res["energy_eV"] is None or "pos" not in res:
             continue
-        if res["job_done"] and res["bfgs_converged"] and not res["scf_failed"] \
-                and not res.get("last_step_geometry"):
+        if _converged(res):
             results[tag] = res
         else:
             partial[tag] = res
@@ -468,8 +511,8 @@ def relaxed_choice(d: Path) -> tuple[str, Struct, dict]:
             why = "SCF did not converge" if res["scf_failed"] else "not converged"
             raise SystemExit(
                 f"{d.name}: relax_{tag} ({why}) is {best - res['energy_eV']:.2f} eV per cell "
-                f"below the converged relaxation and keeps the tiling; restart it from its "
-                f"last geometry (e.g. lower mixing_beta) before post")
+                f"below the converged relaxation and keeps the tiling; continue it with "
+                f"'qe.py restart' and run.sh (e.g. with a lower mixing_beta) before post")
         results[tag] = res
         unconverged.add(tag)
     tag = min(results, key=lambda t: results[t]["energy_eV"])
@@ -483,6 +526,7 @@ def post(d: Path) -> list[str]:
     meta = json.loads((d / "job.json").read_text(encoding="utf-8"))
     tag, st, energies = relaxed_choice(d)
     meta.update({"relaxed_from": tag, "relax_energies_eV": energies})
+    meta.pop("skipped", None)  # from an earlier geometry
     if meta.get("tiling") and tiling_kept(st, meta["tiling"]) == "no":
         # the candidate fails already (bonds broken, molecules formed): no phonons or bands;
         # run.sh skips the steps whose inputs do not exist
@@ -562,13 +606,31 @@ def _structure2d(st: Struct):
 
 
 def tiling_kept(st: Struct, tiling: str) -> str:
-    from llmatter2d.analysis import archimedean_match
+    """"yes" while the bonds form the network of the tiling, whatever the buckling.
+
+    Atoms are bonded below 1.2 times the sum of their covalent radii, measured in three
+    dimensions. The first version of this test compared distances projected on the plane, which
+    shrink when a sheet buckles: it called the kagome sheet of Ge lost while every atom still had
+    its four neighbors at 2.70-2.71 A."""
+    from llmatter2d.analysis import network_match
+
+    return "yes" if tiling in network_match(_structure2d(st)) else "no"
+
+
+def bonding(st: Struct) -> dict:
+    """What tiling_kept looks at: the tiling whose network the bonds form (None for another
+    network), the neighbors of every atom, the shortest and the longest bond, and the shortest
+    distance between atoms that are not bonded."""
+    from llmatter2d.analysis import BOND_FACTOR, bond_network, network_match, pair_distances
 
     s2d = _structure2d(st)
-    for tol in (0.03, 0.08, 0.15):
-        if tiling in archimedean_match(s2d, tol):
-            return "yes" if tol <= 0.03 else f"yes (bond spread <{int(tol * 100)}%)"
-    return "no"
+    pairs = [(d, d < BOND_FACTOR * limit) for *_, d, limit in pair_distances(s2d)]
+    bonds = [d for d, bonded in pairs if bonded]
+    rest = [d for d, bonded in pairs if not bonded]
+    return {"network": next(iter(network_match(s2d)), None),
+            "neighbors": [len(nb) for nb in bond_network(s2d)],
+            "bonds_A": [round(min(bonds), 3), round(max(bonds), 3)] if bonds else None,
+            "next_distance_A": round(min(rest), 3) if rest else None}
 
 
 def analyze_job(d: Path, refs: dict[str, float]) -> dict:
@@ -585,7 +647,8 @@ def analyze_job(d: Path, refs: dict[str, float]) -> dict:
                 "a_A": round(float(np.linalg.norm(cell[0])), 4),
                 "b_A": round(float(np.linalg.norm(cell[1])), 4),
                 "buckling_A": round(float(np.ptp(st.pos[:, 2])), 3),
-                "tiling_kept": tiling_kept(st, meta["tiling"]) if meta.get("tiling") else None})
+                "tiling_kept": tiling_kept(st, meta["tiling"]) if meta.get("tiling") else None,
+                **bonding(st)})
     if meta.get("skipped"):
         row["skipped"] = meta["skipped"]
     e_atom = min(energies.values()) / st.nat
@@ -782,6 +845,8 @@ def main(argv=None) -> None:
     s.add_argument("--runs", type=Path, default=RUNS)
     s = sub.add_parser("post")
     s.add_argument("job", type=Path)
+    s = sub.add_parser("restart", help="continue relaxations that stopped before convergence")
+    s.add_argument("job", type=Path, nargs="+")
     s = sub.add_parser("analyze")
     s.add_argument("--runs", type=Path, default=RUNS)
     s = sub.add_parser("merge", help="join dft_summary.json files written on several machines")
@@ -795,6 +860,9 @@ def main(argv=None) -> None:
         written = post(a.job)
         print(a.job.name, "->", ", ".join(written) if written
               else "tiling lost in the relaxation; phonons, bands and SOC skipped")
+    elif a.cmd == "restart":
+        for job in a.job:
+            print(job.name, "->", ", ".join(restart(job)) or "nothing to continue")
     elif a.cmd == "merge":
         summaries = {}
         for item in a.summary:

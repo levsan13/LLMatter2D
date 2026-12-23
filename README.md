@@ -11,7 +11,7 @@ LLMatter2D feeds a pre-trained large language model, run locally through
 [LM Studio](https://lmstudio.ai), with curated, citable data on 2D materials (DFT
 electronic structure, tight-binding/Wannier hoppings, geometry, ARPES observables)
 through a retrieval-augmented generation (RAG) stack. On top of it, a
-generator built on the eleven **Archimedean lattices** proposes new 2D materials, screens
+generator built on the eleven **Archimedean lattices** proposes candidate monolayers, screens
 them with tight-binding physics and asks the LLM to critique them against known analogues.
 
 > **Resumo (pt-BR).** O LLMatter2D é uma pilha RAG que abastece uma LLM pré-treinada,
@@ -119,7 +119,7 @@ llmatter2d ask "Qual o gap do MoS2 segundo cada método?" --llm lmstudio:qwen2.5
 # 4. Analyse a new structure
 llmatter2d analyze my_monolayer.vasp
 
-# 5. Explore the Archimedean lattices and propose new materials
+# 5. Explore the Archimedean lattices and propose candidate monolayers
 llmatter2d archimedean                      # list the 11 tilings
 llmatter2d archimedean kagome --bands kagome_bands.csv --species Fe --bond 2.5
 llmatter2d predict --elements B C N Si --top 10 -o candidates

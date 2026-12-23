@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cache
+from itertools import product
 
 import numpy as np
 
@@ -12,6 +14,12 @@ from .lattices.tightbinding import analyze_bands
 from .rag.knowledge_base import KnowledgeBase
 from .rag.pipeline import Answer, RAGPipeline
 from .schema import Structure2D
+
+# Two atoms are bonded when they are closer than this multiple of the sum of their covalent radii:
+# one limit for every pair of elements (B-B 2.02, C-C 1.75, N-N 1.70, Si-Si 2.66, Ge-Ge 2.88 and
+# Sn-Sn 3.34 A).
+BOND_FACTOR = 1.2
+SHELLS = 8  # bonds followed from every atom to compare two networks
 
 
 @dataclass
@@ -58,19 +66,94 @@ def _periodic_neighbors(cell2: np.ndarray, pos: np.ndarray, cutoff_fn) -> list[l
     return out
 
 
-def coordination(structure: Structure2D, tol: float = 1.2) -> dict[str, list[int]]:
-    sp = structure.species
+def pair_distances(structure: Structure2D, reach: float = 2.0):
+    """Pairs of atoms (i, j, n1, n2, d, limit) with d < reach * limit, distances in three
+    dimensions: atom j sits in the cell n1 a1 + n2 a2 from atom i, and limit is the sum of the
+    covalent radii of both. Every pair appears twice, once from each of its atoms."""
+    a = structure.cell[:2]
+    dual = np.linalg.pinv(a).T  # b_k . a_l = delta_kl: |n_k + b_k . r| <= d |b_k|
     pos = structure.positions
+    radius = [COVALENT_RADII.get(el, 1.5) for el in structure.species]
+    for i, ri in enumerate(pos):
+        for j, rj in enumerate(pos):
+            limit = radius[i] + radius[j]
+            span = reach * limit * np.linalg.norm(dual, axis=1)
+            shift = dual @ (rj - ri)
+            images = [range(int(np.ceil(-s - w)), int(np.floor(w - s)) + 1)
+                      for s, w in zip(shift, span)]
+            for n1, n2 in product(*images):
+                if i == j and n1 == 0 and n2 == 0:
+                    continue
+                d = float(np.linalg.norm(rj + n1 * a[0] + n2 * a[1] - ri))
+                if d < reach * limit:
+                    yield i, j, n1, n2, d, limit
 
-    def bonded(i: int, j: int, d: float) -> bool:
-        r = COVALENT_RADII.get(sp[i], 1.5) + COVALENT_RADII.get(sp[j], 1.5)
-        return d < tol * r
 
-    nbs = _periodic_neighbors(structure.cell[:2], pos, bonded)
+def bond_network(structure: Structure2D,
+                 tol: float = BOND_FACTOR) -> list[list[tuple[int, int, int]]]:
+    """The atoms (j, n1, n2) bonded to every atom of the cell, d < tol (r_i + r_j)."""
+    out: list[list[tuple[int, int, int]]] = [[] for _ in structure.sites]
+    for i, j, n1, n2, _, _ in pair_distances(structure, tol):
+        out[i].append((j, n1, n2))
+    return out
+
+
+def coordination(structure: Structure2D, tol: float = BOND_FACTOR) -> dict[str, list[int]]:
     out: dict[str, list[int]] = {}
-    for el, nb in zip(sp, nbs):
+    for el, nb in zip(structure.species, bond_network(structure, tol)):
         out.setdefault(el, []).append(len(nb))
     return out
+
+
+def network_shells(network: list[list[tuple[int, int, int]]], i: int,
+                   shells: int = SHELLS) -> tuple[tuple[int, int], ...]:
+    """Atoms one, two, ... bonds away from atom i of a periodic network, and the bonds among the
+    atoms of each of these shells. Both numbers depend only on which atoms are bonded, not on
+    distances, angles or the choice of cell."""
+    level = {(i, 0, 0): 0}
+    front, out = [(i, 0, 0)], []
+    for shell in range(1, shells + 1):
+        new = []
+        for atom in front:
+            for other in _bonded_to(network, atom):
+                if other not in level:
+                    level[other] = shell
+                    new.append(other)
+        among = sum(level.get(other) == shell for atom in new
+                    for other in _bonded_to(network, atom))
+        out.append((len(new), among // 2))
+        front = new
+    return tuple(out)
+
+
+def _bonded_to(network, atom):
+    j, m1, m2 = atom
+    return [(k, m1 + n1, m2 + n2) for k, n1, n2 in network[j]]
+
+
+@cache
+def tiling_shells(name: str) -> tuple[tuple[int, int], ...]:
+    """:func:`network_shells` of an Archimedean tiling, the same for all its vertices."""
+    lattice = ARCHIMEDEAN[name]
+    network: list[list[tuple[int, int, int]]] = [[] for _ in range(lattice.n_sites)]
+    for b in lattice.bonds:
+        network[b.i].append((b.j, *b.R))
+        network[b.j].append((b.i, -b.R[0], -b.R[1]))
+    return network_shells(network, 0)
+
+
+def network_match(structure: Structure2D, tol: float = BOND_FACTOR) -> list[str]:
+    """The tiling whose network the bonds of the structure form, in a list (empty if none).
+
+    :func:`archimedean_match` compares distances projected on the plane, which shrink when a
+    sheet buckles. This test follows the bonds in three dimensions instead: a buckled sheet
+    keeps its tiling as long as no bond breaks and no other one forms. Two networks are compared
+    through the :func:`network_shells` of all atoms, which differ for the eleven tilings (the
+    numbers of atoms alone are the same for 4^4 and 3.4.6.4).
+    """
+    network = bond_network(structure, tol)
+    found = {network_shells(network, i) for i in range(len(network))}
+    return [name for name in ARCHIMEDEAN if found == {tiling_shells(name)}]
 
 
 def archimedean_match(structure: Structure2D, tol: float = 0.03) -> list[str]:
