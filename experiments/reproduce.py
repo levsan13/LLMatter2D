@@ -116,6 +116,7 @@ def main() -> None:
                     a.formula_match, a.usual_formula, a.link_formula)
         return
     run(str(PAPER / "scripts" / "fig_archimedean.py"))
+    run(str(PAPER / "scripts" / "arpes_synthetic.py"))
     run(str(PAPER / "scripts" / "table_archimedean.py"))
     run(str(PAPER / "scripts" / "table_candidates.py"))
     run(str(PAPER / "scripts" / "table_review.py"))  # stored verdicts vs results/dft_summary.json

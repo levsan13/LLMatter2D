@@ -4,6 +4,8 @@ import json
 import runpy
 from pathlib import Path
 
+import pytest
+
 PAPER = Path(__file__).parents[1] / "experiments"
 
 
@@ -23,6 +25,15 @@ def test_candidates_table_matches_committed_version(tmp_path):
     for name in ("candidates.md", "candidates.tex"):
         generated = (tmp_path / name).read_text(encoding="utf-8")
         assert generated == (PAPER / "tables" / name).read_text(encoding="utf-8")
+
+
+def test_arpes_errors_match_the_stored_results():
+    script = runpy.run_path(str(PAPER / "scripts" / "arpes_synthetic.py"))
+    stored = json.loads((PAPER / "results" / "arpes_synthetic.json").read_text(encoding="utf-8"))
+    for name, clean, error in (("fermi_velocity", "dirac_map", "velocity_error"),
+                               ("effective_mass", "parabolic_map", "mass_error")):
+        value = script[error](script[clean]())
+        assert value == pytest.approx(stored[name]["error_without_noise"], rel=0.02)
 
 
 def test_retrieval_and_dft_tables_match_the_stored_results():

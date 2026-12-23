@@ -1,0 +1,20 @@
+{
+ "window_eV": 0.2,
+ "maps": 500,
+ "fermi_velocity": {
+  "error_without_noise": -0.00105,
+  "rms_error_with_noise": {
+   "1%": 0.01,
+   "2%": 0.018,
+   "5%": 0.042
+  }
+ },
+ "effective_mass": {
+  "error_without_noise": 2.66e-07,
+  "rms_error_with_noise": {
+   "1%": 0.00042,
+   "2%": 0.0008,
+   "5%": 0.0017
+  }
+ }
+}

@@ -18,15 +18,16 @@ python experiments/reproduce.py --llm lmstudio:<model>   # + RAG vs closed-book 
 |---|---|---|---|
 | Fig. 2 | The 11 Archimedean tilings, primitive cells and bipartite sublattices | `scripts/fig_archimedean.py` | `figures/archimedean_tilings.{pdf,png}` |
 | Fig. 3 | Nearest-neighbour tight-binding bands of the 11 tilings (flat bands highlighted) | `scripts/fig_archimedean.py` | `figures/archimedean_bands.{pdf,png}` |
+| Sec. II C | Errors of the fits of the Fermi velocity and of the effective mass on synthetic ARPES maps, without and with noise | `scripts/arpes_synthetic.py` | `results/arpes_synthetic.json` |
 | Table II | Sites per cell, coordination, site density, bipartiteness, flat bands, band touchings | `scripts/table_archimedean.py` | `tables/archimedean.{md,tex}` |
 | Table III | Highest-ranked Archimedean candidates absent from the knowledge base (before DFT) | `scripts/table_candidates.py` | `tables/candidates.{md,tex}` |
 | Table V | Retrieval on the 3799-record knowledge base: embedders x bonus for the material named in the question, against BM25 and rank fusion | `scripts/table_retrieval.py` (via `reproduce.py --data`) | `tables/retrieval.{md,tex}`, `results/retrieval_full.json`, `results/retrieval_ranks.jsonl` (every question) |
 | Table VI | Answers of the seven models without and with retrieval, formulas in three orders, three ways of matching them | `reproduce.py --answers-only --llm <spec> --formula-match composition --link-formula`, then `scripts/table_models.py --kb kb/hashing` | `tables/models.{md,tex}`, `results/{string,composition,composition_linked}/answers_*.jsonl`, `results/models_summary.json` (averages, paired tests, kinds of error) |
-| Sec. III E | Closed-book accuracies when an answer that starts with a range is graded on its lower bound, midpoint or whole range | `scripts/range_sensitivity.py` | `results/range_sensitivity.json` |
+| Sec. III D | Closed-book accuracies when an answer that starts with a range is graded on its lower bound, midpoint or whole range | `scripts/range_sensitivity.py` | `results/range_sensitivity.json` |
 | First answers | Three models with the string match and the formulas of the database (release v0.1.0); their answers without retrieval enter Table VI | `reproduce.py --llm <spec>`, then `scripts/table_answers.py` | `tables/answers.{md,tex}`, `results/answers_*.jsonl`, `results/answers_summary.json` |
 | Table IV | Relaxation, phonons, energy above the elemental reference and bands with/without SOC of the Table III candidates and five benchmarks | `dft/qe.py setup`, `dft/run.sh` (Quantum ESPRESSO), `dft/qe.py analyze` and `merge`; see [dft/README.md](dft/README.md) | `tables/dft.{md,tex}`, `results/dft_summary*.json` |
 | Review | Verdicts of the seven models on the Table III candidates against the DFT outcome | `scripts/review_candidates.py`, `scripts/table_review.py` | `tables/review.{md,tex}`, `results/review_*.{json,md}` |
-| Sec. III E | Citing record ids vs record numbers (Llama-3.1-8B, 50 database questions) | `llmatter2d benchmark --citation-style id/number --limit 50` | `results/quick/*_idcite.*`, `results/quick/*_numcite.*` |
+| Sec. III D | Citing record ids vs record numbers (Llama-3.1-8B, 50 database questions) | `llmatter2d benchmark --citation-style id/number --limit 50` | `results/quick/*_idcite.*`, `results/quick/*_numcite.*` |
 
 ## Question sets
 
