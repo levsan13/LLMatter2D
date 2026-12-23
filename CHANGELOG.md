@@ -39,6 +39,9 @@ All notable changes to LLMatter2D are listed here. The project follows
   3.12^2 and of Ge and Sn on the kagome tiling were stopped for that reason, and these five rows
   of the DFT table are provisional until they are continued. `experiments/dft/qe.py restart`
   continues a relaxation from its last geometry.
+* ARPES: `features_from_map` fits the Fermi velocity to the occupied states only. The rows above
+  the Fermi level hold no signal, and in a map with noise they made the velocity 80% too small. No
+  number of the article or of the knowledge base came from a map with noise.
 * DFT table: the spin-orbit gap is given in meV (1.6 meV for silicene was shown as 0.002 eV);
   no result changed.
 * Figures and LaTeX tables: the tilings are written as in the text of the article (3.12^2, with

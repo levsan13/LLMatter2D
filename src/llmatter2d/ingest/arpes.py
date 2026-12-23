@@ -117,11 +117,12 @@ def features_from_map(m: ARPESMap, *, k_range: tuple[float, float] | None = None
                       provenance: Provenance | None = None, **meta) -> ARPESFeatures:
     """Extract a :class:`ARPESFeatures` record.
 
-    ``kind="linear"`` fits a Fermi velocity (Dirac-like / metallic band crossing E_F),
+    ``kind="linear"`` fits a Fermi velocity (Dirac-like / metallic band crossing E_F) to the
+    occupied states within ``window`` eV of E_F: above E_F a map holds only noise.
     ``kind="parabolic"`` fits an effective mass around a band extremum.
     """
     if kind == "linear":
-        E, k = mdc_dispersion(m, k_range=k_range, e_range=(-window, window))
+        E, k = mdc_dispersion(m, k_range=k_range, e_range=(-window, 0.0))
         return ARPESFeatures(fermi_velocity_m_s=fermi_velocity(E, k, window),
                              provenance=provenance, **meta)
     if kind == "parabolic":

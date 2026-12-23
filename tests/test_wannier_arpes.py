@@ -60,8 +60,16 @@ def synthetic_dirac_map(v=1.0e6, e_dirac=-0.4, broadening=0.01):
 def test_fermi_velocity_from_dirac_cone():
     feats = features_from_map(synthetic_dirac_map(), k_range=(0.0, 0.2), kind="linear",
                               window=0.2, k_point="K")
-    assert feats.fermi_velocity_m_s == pytest.approx(1.0e6, rel=0.02)
+    assert feats.fermi_velocity_m_s == pytest.approx(1.0e6, rel=0.002)
     assert feats.k_point == "K"
+
+
+def test_fermi_velocity_of_a_map_with_noise():
+    """The rows above E_F hold only noise; with them the velocity came out 80% too small."""
+    m = synthetic_dirac_map()
+    m.intensity += 0.02 * m.intensity.max() * np.random.default_rng(0).normal(size=m.intensity.shape)
+    feats = features_from_map(m, k_range=(0.0, 0.2), kind="linear", window=0.2)
+    assert feats.fermi_velocity_m_s == pytest.approx(1.0e6, rel=0.05)
 
 
 def test_effective_mass_from_parabolic_band(tmp_path):
